@@ -881,7 +881,7 @@ const REC_NAME={weekdays:"todo dia útil",weekly:"toda semana",monthly:"todo mê
 function occurs(t,ds){
   if(!t.start)return false;
   if(!t.rec)return t.start<=ds&&endOf(t)>=ds;
-  if(ds<t.start)return false;
+  if(ds<t.start||(Array.isArray(t.skip)&&t.skip.includes(ds)))return false;
   const d=parse(ds),s0=parse(t.start);
   if(t.rec==="weekdays")return d.getDay()>0&&d.getDay()<6;
   if(t.rec==="weekly")return d.getDay()===s0.getDay();
