@@ -494,6 +494,12 @@ html{-webkit-text-size-adjust:100%}body{margin:0}
 .tg-head{padding:10px 8px 8px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;border-left:1px solid var(--line)}
 .tg-head span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .tg-head b{font-family:var(--f-display);font-size:18px}
+.tg-head.fase{background:color-mix(in srgb,var(--fc) 14%,var(--surface));box-shadow:inset 0 3px 0 var(--fc)}
+.wkfase{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.wkfase span{padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--fc) 16%,transparent);border:1px solid var(--fc)}
+.lev{position:absolute;z-index:2;right:2px;width:46%;border-radius:8px;padding:3px 6px;font-size:11px;line-height:1.2;background:color-mix(in srgb,#ef4444 22%,var(--surface));border-left:3px solid #ef4444;cursor:pointer;overflow:hidden;color:var(--text)}
+.lev b{display:block}.ev.live{--c:#ef4444}
+.lives .lrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.lives .lrow:last-child{border:0}.lives .ld{font-family:var(--f-mono);font-size:12px;min-width:92px;color:var(--muted)}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:middle}
 .tg-head i{font-style:normal;font-size:10px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 7px}
 .tg-head.today b{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 7px}
 .tg-lbl{font-size:10px;color:var(--muted);padding:8px 4px;text-align:right;font-weight:700}
@@ -547,6 +553,9 @@ details.valbox>summary{cursor:pointer;list-style:none}details.valbox>summary h3{
 .col{background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
 .kpi .v{font-family:var(--f-display)}
 .rt-m.opt{color:#a5b4fc;font-style:italic}
+.negprev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.negtoday{font-size:12.5px;margin:2px 0 6px;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,transparent)}.negtoday.done{opacity:.7}
+a.olink{display:inline-flex;align-items:center;gap:3px;color:var(--accent);text-decoration:none;font-weight:700}a.olink:hover{text-decoration:underline}
+.ibar{display:flex;flex-wrap:wrap;gap:6px}.ins .qa{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ins .age{font-size:11px;color:var(--muted)}
 .meetrow.opt b{color:#a5b4fc}.optt{font-size:10px;font-weight:800;color:#a5b4fc;background:rgba(165,180,252,.14);border-radius:999px;padding:1px 7px;margin-left:4px;text-transform:uppercase;letter-spacing:.05em}
 .optc{border-style:dashed!important}
 .avs{display:inline-flex}.avs .av+.av{margin-left:-7px;box-shadow:0 0 0 2px var(--surface)}.avmore{font-style:normal;font-size:10px;font-weight:800;color:var(--muted);margin-left:3px;align-self:center}
@@ -566,8 +575,8 @@ details.valbox>summary{cursor:pointer;list-style:none}details.valbox>summary h3{
     <div class="brand"><div class="mark">改</div><div><b>Kaizen</b><small>Central do time · 改善</small></div></div>
     <nav class="nav" id="nav"></nav>
     <div class="counts">
-      <div class="count"><div class="n" id="lDays">–</div><div class="t"><b>dias até o lançamento</b><span id="lDate">–</span></div></div>
-      <div class="count"><div class="n c2" id="bfDays">–</div><div class="t"><b>dias até a Black Friday</b>sexta, 27 de novembro</div></div>
+      <div class="count"><div class="n" id="lDays">–</div><div class="t"><b id="lLbl">dias até o prazo</b><span id="lDate">–</span></div></div>
+      <div class="count"><div class="n c2" id="bfDays">–</div><div class="t"><b id="bfLbl">dias até a próxima fase</b><span id="bfDate">–</span></div></div>
     </div>
     <div class="ritual" id="ritual"></div>
     <div class="side-foot">
@@ -581,7 +590,7 @@ details.valbox>summary{cursor:pointer;list-style:none}details.valbox>summary h3{
 
   <header class="topbar">
     <div class="brand"><div class="mark">改</div><div><b>Kaizen</b></div></div>
-    <div class="mc"><span>Lanç. <b id="lDaysM">–</b>d</span><span>Black <b id="bfDaysM">–</b>d</span></div>
+    <div class="mc"><span id="lLblM">Prazo</span> <b id="lDaysM">–</b>d<span id="bfLblM" style="margin-left:8px">Depois</span> <b id="bfDaysM">–</b>d</div>
     <span class="me" id="meBtnM" aria-hidden="true"></span>
   </header>
 
@@ -791,7 +800,7 @@ let TEAM=PEOPLE.filter(p=>p.id!=="time"), peopleDocs=new Map();
 const SETOR_C={conteudo:"conteudo",funil:"comercial",comercial:"comercial",sucesso:"sucesso",produto:"produto",gestao:"gestao"}, SETOR_N={conteudo:"Conteúdo",funil:"Funil de vendas",comercial:"Comercial",sucesso:"Sucesso do cliente",produto:"Produto",gestao:"Gestão",adef:"Setor a definir"};
 function rebuildPeople(){const map=new Map(BASE_PEOPLE.map(p=>[p.id,{...p}]));peopleDocs.forEach(d=>{const b=map.get(d.id)||{id:d.id,alias:[norm(d.name||d.id).split(" ")[0]],c:SETOR_C[d.setor]||"gestao"};const setor=d.setor||b.setor;map.set(d.id,{...b,name:d.name||b.name,email:String(d.email||b.email||"").toLowerCase(),setor,papel:d.papel||b.papel||"colab",role:b.id&&BASE_PEOPLE.some(x=>x.id===b.id)&&!d.setor?b.role:(SETOR_N[setor]||b.role||""),off:!!d.off})});const t=map.get("time");map.delete("time");PEOPLE=[...[...map.values()].filter(x=>!x.off),t];TEAM=PEOPLE.filter(x=>x.id!=="time");fillSelects()}
 const AREAS=[{id:"conteudo",name:"Conteúdo",lead:"Líder: Matheus",c:"conteudo"},{id:"funil",name:"Funil de vendas",lead:"Líderes: Gabriel e Nicholas",c:"comercial"},{id:"sucesso",name:"Sucesso do cliente",lead:"Líder: João",c:"sucesso"},{id:"produto",name:"Produto",lead:"Líder: Lucas",c:"produto"}];
-const INS_ST=[{id:"nova",name:"Caixa de entrada"},{id:"agora",name:"Prioridade"},{id:"depois",name:"Algum dia"},{id:"tarefa",name:"Virou tarefa"}];
+const INS_ST=[{id:"nova",name:"Caixa de entrada"},{id:"agora",name:"Prioridade"},{id:"depois",name:"Algum dia"},{id:"tarefa",name:"Virou tarefa"},{id:"arquivo",name:"Arquivo"}];
 const insS=i=>({novembro:"agora",dezembro:"depois"}[i.status]||i.status||"nova");
 const HOME_AREA={gabriel:"funil",nicolas:"funil",matheus:"conteudo",joao:"sucesso",lucas:"produto"};
 const PHASES=[{id:"produto",name:"Produto"},{id:"oferta",name:"Oferta e esteira"},{id:"vsl",name:"VSL"},{id:"trafego",name:"Tráfego"},{id:"lancamento",name:"Lançamento"},{id:"parcerias",name:"Parcerias"},{id:"comercial",name:"Comercial"},{id:"conteudo",name:"Conteúdo"},{id:"sucesso",name:"Sucesso do cliente"},{id:"gestao",name:"Gestão"}];
@@ -848,7 +857,7 @@ let semanas=new Map(), numEdit=false, numWeek="", redes=new Map(), numTab=load("
 let bonus=new Map(), blog=new Map(), bMes=TODAY.slice(0,7), bAdd=null, bDelArmed=null;
 let sonhos=new Map(), metas=new Map(), anon=new Map(), dashIns=new Map(), cfg=new Map(), metaDelArmed=null;
 let me=load("pv-me",""), view=load("pv-view","week"), calYM=load("pv-cal2",TODAY.slice(0,7)), calMode=load("pv-calm","month"), calWk=load("pv-calwk",WS), group=load("pv-group2","etapa"), who=load("pv-who","all"), period=load("pv-period","week");
-let insSt="ativos", insTag="all", insWho="all", editing=null, delArmed=false, pendingIns=null, insDelArmed=null, introDone=load("kz-intro","")==="1";
+let insSt="nova", insTag="all", insWho="all", editing=null, delArmed=false, pendingIns=null, insDelArmed=null, introDone=load("kz-intro","")==="1";
 if(!VIEWS.some(v=>v.id===view))view="week";
 if(!/^\d{4}-\d{2}$/.test(calYM))calYM=TODAY.slice(0,7);
 if(calMode!=="week")calMode="month";if(!/^\d{4}-\d{2}-\d{2}$/.test(calWk))calWk=WS;
@@ -893,11 +902,12 @@ const cmCount=id=>{let n=0;comments.forEach(c=>{if(c.taskId===id)n++});return n}
 /* casca */
 function renderShell(){
   const inbox=[...insights.values()].filter(i=>(i.status||"nova")==="nova").length;
-  $("#nav").innerHTML=VIEWS.map(v=>`<button type="button" data-view="${v.id}"${view===v.id?' aria-current="page"':""}>${svg(v.icon)}${v.name}${v.id==="ins"&&inbox?`<span class="badge">${inbox}</span>`:""}</button>`).join("");
-  $("#tabbar").innerHTML=VIEWS.map(v=>`<button type="button" data-view="${v.id}"${view===v.id?' aria-current="page"':""}>${svg(v.icon)}${v.short}</button>`).join("");
-  const L=launchDate(), ld=Math.max(0,diff(TODAY,L)), bd=Math.max(0,diff(TODAY,BF));
-  $("#lDays").textContent=ld;$("#bfDays").textContent=bd;$("#lDaysM").textContent=ld;$("#bfDaysM").textContent=bd;
-  $("#lDate").textContent=fullDate(L);
+  const NV=VIEWS.filter(v=>v.id!=="aulas"), cur=view==="aulas"?"board":view;
+  $("#nav").innerHTML=NV.map(v=>`<button type="button" data-view="${v.id}"${cur===v.id?' aria-current="page"':""}>${svg(v.icon)}${v.name}${v.id==="ins"&&inbox?`<span class="badge">${inbox}</span>`:""}</button>`).join("");
+  $("#tabbar").innerHTML=NV.map(v=>`<button type="button" data-view="${v.id}"${cur===v.id?' aria-current="page"':""}>${svg(v.icon)}${v.short}</button>`).join("");
+  {const fs=fases(), c1=fs.find(f=>f.start<=TODAY&&f.end>=TODAY)||fs.find(f=>f.end>=TODAY), c2=c1?fs.find(f=>f!==c1&&f.end>c1.end):null;
+   const put=(n,lbl,dt,nm,lm,f)=>{const el=$(n);if(!el)return;const card=el.closest(".count");if(!f){if(card)card.hidden=true;return}if(card)card.hidden=false;const d=Math.max(0,diff(TODAY,f.end));el.textContent=d;$(lbl).textContent="dias até: "+f.name;$(dt).textContent="prazo "+fullDate(f.end);$(nm).textContent=d;$(lm).textContent=f.name.split(/[ :(]/)[0]};
+   put("#lDays","#lLbl","#lDate","#lDaysM","#lLblM",c1);put("#bfDays","#bfLbl","#bfDate","#bfDaysM","#bfLblM",c2);}
   const rt=$("#ritual");if(rt)rt.innerHTML=ritualHtml();
   const pic=size=>myAvatar?`<img src="${esc(myAvatar)}" alt="">`:(me?avatar(me,size):`<span class="av" style="--c:var(--ph-gestao);width:${size}px;height:${size}px">?</span>`);
   $("#whoBox").innerHTML=`${pic(34)}<div><div class="nm">${me?esc(pname(me)):"Sem perfil ligado"}</div><div class="sub">${me?esc(person(me).role||"no Kaizen"):esc(myEmail)}</div></div>`;
@@ -907,6 +917,25 @@ function renderShell(){
   $("#vWeek").hidden=view!=="week";$("#vCal").hidden=view!=="cal";$("#vBoard").hidden=view!=="board";$("#vIns").hidden=view!=="ins";$("#vTeam").hidden=view!=="team";$("#vCult").hidden=view!=="cult";$("#vNum").hidden=view!=="num";$("#vAulas").hidden=view!=="aulas";
 }
 const isOpt=(t,p)=>Array.isArray(t.opt)&&t.opt.includes(p);
+/* lives (agenda das lives da Viralium) */
+const LDS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const livesAll=()=>cfgItems("lives");
+const livOn=(l,ds)=>l.rec==="once"?l.date===ds:(l.wd!=null&&String(parse(ds).getDay())===String(l.wd)&&(!l.from||ds>=l.from)&&(!l.until||ds<=l.until));
+const livWhen=l=>l.rec==="once"?`${short(l.date)}${l.time?" às "+l.time:""}`:`toda ${LDS[l.wd]}${l.time?" às "+l.time:""}`;
+function livesOn(ds){return livesAll().map((l,i)=>({...l,i})).filter(l=>livOn(l,ds)).sort((a,b)=>(a.time||"").localeCompare(b.time||""))}
+function livesWeekHtml(){const out=[];for(let i=0;i<7;i++){const ds=addDays(WS,i);livesOn(ds).forEach(l=>out.push({...l,ds}))}
+  if(!out.length)return "";
+  return `<div class="card-s box lives"><h3><span class="ldot"></span>Lives da semana</h3>${out.map(l=>`<button type="button" class="lrow" data-live="${l.i}" style="background:none;border:0;text-align:left;width:100%;color:inherit;cursor:pointer"><span class="ld">${WD[parse(l.ds).getDay()].slice(0,3)} ${short(l.ds)}${l.time?" "+esc(l.time):""}</span><span><b>${esc(l.title)}</b>${l.host?` · ${esc(pname(l.host))}`:""}</span></button>`).join("")}</div>`}
+function livesEditorHtml(){
+  const ls=livesAll();
+  return `<div class="card-s chart lives"><h3><span class="ldot"></span>Calendário de lives <span style="font-weight:600;color:var(--muted);font-size:12px">· aparecem em vermelho no calendário e na Minha semana de todos</span></h3>
+  ${ls.length?ls.map((l,i)=>`<div class="lrow"><span class="ld">${esc(livWhen(l))}</span><span style="flex:1"><b>${esc(l.title)}</b>${l.host?` · ${esc(pname(l.host))}`:""}${safeUrl(l.link)?` · <a href="${esc(safeUrl(l.link))}" target="_blank" rel="noopener noreferrer">link</a>`:""}</span>${isSocio()?`<button type="button" class="x" data-cfgdel="lives:${i}" aria-label="Remover live">×</button>`:""}</div>`).join(""):'<p class="empty">Nenhuma live cadastrada ainda.</p>'}
+  ${isSocio()?`<form class="mform" id="liveForm" autocomplete="off"><input class="inp" name="title" required maxlength="80" placeholder="Nome da live (ex.: Live de suporte)" aria-label="Nome da live">
+  <select class="sel" name="wd" aria-label="Dia">${LDS.map((d,i)=>`<option value="${i}">Toda ${d}</option>`).join("")}<option value="once">Só uma vez (escolher data)</option></select>
+  <input type="date" class="sel" name="date" aria-label="Data (se for uma vez)"><input type="time" class="sel" name="time" aria-label="Horário" value="20:00">
+  <select class="sel" name="host" aria-label="Quem apresenta"><option value="">Quem apresenta</option>${TEAM.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
+  <input class="inp" name="link" maxlength="400" placeholder="Link da live (opcional)" aria-label="Link"><button class="ghost" type="submit">Adicionar live</button></form>`:""}</div>`;
+}
 function ritualHtml(){
   const DS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"], by={};
   [...tasks.values()].filter(t=>t.meeting&&t.rec&&t.start&&inMeet(t,me)).forEach(t=>{const days=t.rec==="weekdays"?[1,2,3,4,5]:t.rec==="weekly"?[parse(t.start).getDay()]:[];days.forEach(d=>(by[d]=by[d]||[]).push(t))});
@@ -928,7 +957,7 @@ function rowHtml(t,showDate,fid){
   return `<div class="wrow${t.status==="done"?" done":""}${isF?" isfocus":""}" style="--c:${phc(t.phase)}">
     <input type="checkbox" class="tick" data-tick="${t.id}" aria-label="Marcar como feita: ${esc(t.title)}"${t.status==="done"?" checked":""}>
     <button type="button" class="wbody" data-open="${t.id}"><span class="wt">${esc(t.title)}</span>
-    <span class="wm">${t.time?`<b>${esc(t.time)}</b>`:""}${when?`<span>${when}</span>`:""}<span class="ph" style="--c:${phc(t.phase)}">${esc(phn(t.phase))}</span>${t.owner==="time"?"<span>Time todo</span>":""}${coOf(t).length?`<span class="cowith">com ${esc([t.owner,...coOf(t)].filter(p=>p!==me).map(pname).join(", "))}</span>`:""}${t.status==="doing"?'<span class="doingtag">fazendo</span>':""}${late?'<span class="late">atrasada</span>':""}${depTag(t)}${n?`<span class="ico">${svg("chat")}${n}</span>`:""}${link?`<span class="ico">${svg("link")}link</span>`:""}</span></button>
+    <span class="wm">${t.time?`<b>${esc(t.time)}</b>`:""}${when?`<span>${when}</span>`:""}<span class="ph" style="--c:${phc(t.phase)}">${esc(phn(t.phase))}</span>${t.owner==="time"?"<span>Time todo</span>":""}${coOf(t).length?`<span class="cowith">com ${esc([t.owner,...coOf(t)].filter(p=>p!==me).map(pname).join(", "))}</span>`:""}${t.status==="doing"?'<span class="doingtag">fazendo</span>':""}${late?'<span class="late">atrasada</span>':""}${depTag(t)}${n?`<span class="ico">${svg("chat")}${n}</span>`:""}</span></button>${link?`<a class="mini olink" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="Abrir o link">${svg("link")}Abrir</a>`:""}
     ${t.status!=="done"&&t.start<=TODAY?`<button type="button" class="star" data-focus="${t.id}" aria-pressed="${isF}" aria-label="${isF?"Tirar do inegociável do dia":"Marcar como inegociável do dia"}" title="Inegociável do dia">${svg(isF?"starOn":"star")}</button>`:""}</div>`;
 }
 function greet(){const h=new Date().getHours();return h<5?"Boa noite":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
@@ -941,10 +970,13 @@ function myLists(){
   const inWeek=mine.filter(t=>t.start<=WE&&endOf(t)>=WS);
   return {late,today,week,next,inWeek};
 }
+const NEG_MAX=3;
+const negPrev=p=>{const d=negs.get(negId(p,addDays(WS,-7)));return d&&Array.isArray(d.items)?d.items.filter(i=>!i.done&&!negItems(p).some(x=>x.text===i.text)):[]};
 function negHtml(p,canEdit,canTick){
-  const items=negItems(p), done=items.filter(i=>i.done).length;
-  const list=items.map((it,k)=>`<div class="negi${it.done?" done":""}"><input type="checkbox" class="tick" data-negtick="${k}" aria-label="Feito: ${esc(it.text)}"${it.done?" checked":""}${canTick?"":" disabled"}><span>${esc(it.text)}</span>${canEdit?`<button type="button" class="x" data-negdel="${k}" aria-label="Remover">×</button>`:""}</div>`).join("");
-  return `<div class="neg" data-negp="${p}">${items.length?`<div class="negprog"><div class="bar" aria-hidden="true"><i style="width:${Math.round(done/items.length*100)}%"></i></div><small>${done} de ${items.length}</small></div>`:""}${list||`<p class="empty">${canEdit?"O que não pode deixar de acontecer nesta semana? Até 5 itens.":p===me?"Os seus inegociáveis são definidos com os sócios na reunião de segunda.":"Ainda não definidos."}</p>`}${canEdit&&items.length<5?`<form class="addrow negForm" autocomplete="off"><input type="text" class="inp" maxlength="120" placeholder="Ex.: fechar a oferta" aria-label="Novo inegociável"><button class="ghost" type="submit">Adicionar</button></form>`:""}</div>`;
+  const items=negItems(p), done=items.filter(i=>i.done).length, mine=p===me&&canTick;
+  const list=items.map((it,k)=>`<div class="negi${it.done?" done":""}"><input type="checkbox" class="tick" data-negtick="${k}" aria-label="Feito: ${esc(it.text)}"${it.done?" checked":""}${canTick?"":" disabled"}><span>${esc(it.text)}</span>${mine&&!it.done?`<button type="button" class="mini" data-negday="${k}" title="Vira tarefa de hoje e o seu inegociável do dia">Hoje ★</button>`:""}${canEdit?`<button type="button" class="x" data-negdel="${k}" aria-label="Remover">×</button>`:""}</div>`).join("");
+  const prev=canEdit?negPrev(p):[];
+  return `<div class="neg" data-negp="${p}">${items.length?`<div class="negprog"><div class="bar" aria-hidden="true"><i style="width:${Math.round(done/items.length*100)}%"></i></div><small>${done} de ${items.length}</small></div>`:""}${list||`<p class="empty">${canEdit?`O que não pode deixar de acontecer nesta semana? Até ${NEG_MAX} itens, escritos na segunda.`:"Ainda não definidos."}</p>`}${prev.length&&items.length<NEG_MAX?`<div class="negprev"><small class="muted">Não fechou na semana passada:</small>${prev.map(i=>`<button type="button" class="mini" data-negcarry="${esc(i.text)}">↻ ${esc(i.text)}</button>`).join("")}</div>`:""}${canEdit&&items.length<NEG_MAX?`<form class="addrow negForm" autocomplete="off"><input type="text" class="inp" maxlength="120" placeholder="Ex.: fechar a oferta" aria-label="Novo inegociável"><button class="ghost" type="submit">Adicionar</button></form>`:""}</div>`;
 }
 function renderWeek(){
   const el=$("#vWeek");
@@ -963,8 +995,8 @@ function renderWeek(){
   <div class="actions"><button type="button" class="ghost" data-copy>${svg("chat")}Enviar resumo no Slack</button><button type="button" class="ghost" data-newins>Anotar insight</button><button type="button" class="primary" data-newtask>+ Nova tarefa</button></div></div>
   ${introDone?"":`<div class="card-s intro"><h3>Bem-vindo ao Kaizen</h3><p>A central do time: toda ideia vira insight, todo insight ganha um destino, toda tarefa tem dono e data, e o trabalho anda num fluxo contínuo.</p><ol><li>Marque com a <b>estrela</b> o seu inegociável do dia.</li><li><b>Marque a caixinha</b> quando terminar. Clique na tarefa para editar, colocar link ou comentar.</li><li>Na segunda, escreva seus <b>inegociáveis da semana</b>.</li></ol><div class="row"><p>Dúvidas depois? "Como o Kaizen funciona", no menu.</p><button type="button" class="primary" data-intro>Entendi</button></div></div>`}
   ${dreamHtml()}
-  <div class="card-s focus"><div class="k" aria-hidden="true">改善</div><h3>Inegociável do dia</h3>${f?`<div class="ft"><input type="checkbox" class="tick" data-tick="${f.id}" aria-label="Marcar inegociável como feito"${f.status==="done"?" checked":""}><b>${esc(f.title)}</b></div><p>${f.status==="done"?"Cumprido. Inegociável é inegociável.":"Isso não pode passar de hoje. Se não fez, está errado."}</p>`:`<p>Escolha a tarefa que não pode deixar de ser feita hoje. Clique na estrela ao lado dela.</p>`}</div>
-  <div class="card-s box negmain"><h3>Meus inegociáveis da semana${isSocio()?'<button type="button" class="mini" data-negteam style="margin-left:auto">Definir os do time →</button>':""}</h3>${negHtml(me,isSocio(),true)}</div>
+  <div class="card-s focus"><div class="k" aria-hidden="true">改善</div><h3>Inegociável do dia</h3>${f?`<div class="ft"><input type="checkbox" class="tick" data-tick="${f.id}" aria-label="Marcar inegociável como feito"${f.status==="done"?" checked":""}><b>${esc(f.title)}</b></div><p>${f.status==="done"?"Cumprido. Inegociável é inegociável.":"Isso não pode passar de hoje. Se não fez, está errado."}</p>`:`<p>Escolha a tarefa que não pode deixar de ser feita hoje.</p>${(()=>{const op=[...today,...late,...week].filter(t=>t.status!=="done");return op.length?`<select class="sel" id="focusPick" aria-label="Escolher o inegociável do dia"><option value="">Escolher entre as minhas tarefas…</option>${op.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join("")}</select>`:""})()}`}</div>
+  <div class="card-s box negmain"><h3>Meus inegociáveis da semana${isSocio()?'<button type="button" class="mini" data-negteam style="margin-left:auto">Definir os do time →</button>':""}</h3>${negHtml(me,true,true)}</div>
   ${myBonusCard()}
   <div class="kpis">
     <div class="card-s kpi${late.length?" bad":""}"><div class="v">${late.length}</div><div class="l">atrasadas</div></div>
@@ -981,6 +1013,7 @@ function renderWeek(){
     </div>
     <aside class="wside">
       ${meetTodayHtml()}
+      ${livesWeekHtml()}
       ${remindersHtml()}
       <form class="card-s box" id="qins" autocomplete="off"><h3>Anotar insight</h3><textarea id="qText" required maxlength="1500" aria-label="Insight" placeholder="Uma ideia, um aprendizado, algo para não esquecer"></textarea><button type="submit" class="primary" style="align-self:flex-start">Guardar na caixa de entrada</button></form>
       <div class="card-s box"><h3>Próximos marcos</h3><div>${ms.map(t=>`<button type="button" class="msrow" data-open="${t.id}" style="--c:${phc(t.phase)}"><span class="msd">${short(t.start)}</span><span>${esc(t.title)}</span></button>`).join("")||'<p class="empty">Nenhum marco à frente.</p>'}</div></div>
@@ -1007,7 +1040,7 @@ async function doCopy(){
 function calLegend(){
   const fs=fases();
   const faseBar=`<div class="fases">${fs.length?fs.map(f=>`<span class="fase-chip${f.start<=TODAY&&f.end>=TODAY?" now":""}" style="--fc:${f.color}"><b>${esc(f.name)}</b> ${short(f.start)} → <b>prazo ${short(f.end)}</b></span>`).join(""):'<span class="empty">Nenhuma fase definida.</span>'}${isSocio()?`<button type="button" class="mini" data-fasesedit>${faseEdit?"Fechar":"Editar fases"}</button>`:""}</div>${faseEdit&&isSocio()?fasesEditorHtml():""}`;
-  return `${faseBar}<div class="legend">${PHASES.map(p=>`<span><i class="dot" style="--c:${phc(p.id)}"></i>${p.name}</span>`).join("")}<span class="lgx"><i class="dot dmt"></i>Reunião</span><span class="lgx"><i class="dot dblk"></i>Bloqueada</span></div>`;
+  return `${faseBar}<div class="legend">${PHASES.map(p=>`<span><i class="dot" style="--c:${phc(p.id)}"></i>${p.name}</span>`).join("")}<span class="lgx"><i class="dot" style="--c:#ef4444"></i>Live</span><span class="lgx"><i class="dot dmt"></i>Reunião</span><span class="lgx"><i class="dot dblk"></i>Bloqueada</span></div>`;
 }
 let faseEdit=false;
 /* áreas e etapas (substitui os quadros do Monday) */
@@ -1047,7 +1080,7 @@ function renderCalWeek(list){
   const nowM=(()=>{const n=new Date();return n.getHours()*60+n.getMinutes()})();
   for(let i=0;i<7;i++){
     const ds=addDays(a,i), d=parse(ds), fd=faseDay(ds);
-    const tag=ds===BF?"<i>Black Friday</i>":ds===L?"<i>Lançamento</i>":"";
+    const tag=ds===L&&L>=addDays(TODAY,-7)?"<i>Lançamento</i>":"";
     const evs=list.filter(t=>occurs(t,ds));
     const timed=evs.filter(t=>tmin(t.time)!=null).sort((x,y)=>tmin(x.time)-tmin(y.time));
     const untimed=evs.filter(t=>tmin(t.time)==null);
@@ -1059,7 +1092,8 @@ function renderCalWeek(list){
       const top=Math.max(0,(s0-GH0*60)/60*GPX), h=Math.max(22,(e0-s0)/60*GPX-2), fix=!!t.rec;
       return `<div class="tev${t.status==="done"?" done":""}${t.meeting?" mt":""}${t.milestone?" ms":""}${isBlocked(t)?" blk":""}${fix?" fix":""}" style="--c:${evColor(t)};top:${top}px;height:${h}px;left:calc(${k}/${n}*100% + 2px);width:calc(100%/${n} - 4px)" data-tid="${t.id}" data-date="${ds}" title="${esc(t.title)} · ${esc(ownersName(t))}${fix?" · repete: abra para mudar":""}"><span class="tw">${esc(t.time)}${t.meeting?" · 📅":""} · ${esc(pname(t.owner))}${coOf(t).length?" +"+coOf(t).length:""}</span><b>${esc(t.title)}</b>${fix?"":'<i class="rz" aria-hidden="true"></i>'}</div>`}).join("");
     const nowLine=ds===TODAY&&nowM>=GH0*60&&nowM<GH1*60?`<div class="tg-now" style="top:${(nowM-GH0*60)/60*GPX}px"></div>`:"";
-    cols+=`<div class="tcol${i>4?" weekend":""}${ds===TODAY?" today":""}" data-date="${ds}" style="height:${(GH1-GH0)*GPX}px">${nowLine}${ev}</div>`;
+    const lvh=livesOn(ds).filter(l=>tmin(l.time)!=null).map(l=>{const s0=tmin(l.time);return `<div class="lev" data-live="${l.i}" style="top:${Math.max(0,(s0-GH0*60)/60*GPX)}px;height:${GPX-2}px" title="Live: ${esc(l.title)}"><span class="tw">${esc(l.time)} · live</span><b>${esc(l.title)}</b></div>`}).join("");
+    cols+=`<div class="tcol${i>4?" weekend":""}${ds===TODAY?" today":""}" data-date="${ds}" style="height:${(GH1-GH0)*GPX}px">${nowLine}${ev}${lvh}</div>`;
   }
   $("#vCal").innerHTML=`<div class="stack">${calTop(`${dn} de ${wt.length} concluídas na semana · ${db.getFullYear()}`,title)}
   ${calLegend()}
@@ -1108,15 +1142,17 @@ function renderCal(){
       const label=head?`<span class="tw">${s&&t.time?esc(t.time)+" · ":""}${t.meeting?"📅 ":""}${esc(pname(t.owner).slice(0,3).toUpperCase())}</span>${esc(t.title)}`:"";
       if(t.meeting)cls.push("mt");if(isBlocked(t))cls.push("blk");
       return `<button type="button" class="${cls.join(" ")}" style="--c:${evColor(t)}" draggable="true" data-id="${t.id}" title="${esc(t.title)} · ${esc(pname(t.owner))}">${label}</button>`}).join("");
-    const tag=ds===BF?"<i>Black Friday</i>":ds===L?"<i>Lançamento</i>":"";
+    const tag=ds===L&&L>=addDays(TODAY,-7)?"<i>Lançamento</i>":"";
     const fd=faseDay(ds);
-    cells+=`<div class="day${fd.cls||""}${wd>4?" weekend":""}${ds===TODAY?" today":""}" data-date="${ds}"${fd.style}><div class="dnum"><b>${d.getDate()}</b>${tag}</div>${fd.flag}${evs}</div>`;
+    const lvs=livesOn(ds).map(l=>`<button type="button" class="ev live" data-live="${l.i}" title="Live: ${esc(l.title)}"><span class="tw">${l.time?esc(l.time)+" · ":""}🔴</span>${esc(l.title)}</button>`).join("");
+    cells+=`<div class="day${fd.cls||""}${wd>4?" weekend":""}${ds===TODAY?" today":""}" data-date="${ds}"${fd.style}><div class="dnum"><b>${d.getDate()}</b>${tag}</div>${fd.flag}${lvs}${evs}</div>`;
   }
   $("#vCal").innerHTML=`<div class="stack">
   ${calTop(`${doneN} de ${monthT.length} concluídas no mês`,`${MNAME[m-1][0].toUpperCase()+MNAME[m-1].slice(1)} <em>${y}</em>`)}
   ${calLegend()}
   <div class="scroll"><div class="grid">${cells}</div></div>
-  <p class="empty" style="padding:0">Clique num dia para criar uma tarefa. Arraste uma tarefa para mudar a data.</p></div>`;
+  <p class="empty" style="padding:0">Clique num dia para criar uma tarefa. Arraste uma tarefa para mudar a data.</p>
+  ${livesEditorHtml()}</div>`;
 }
 
 /* quadro */
@@ -1146,12 +1182,12 @@ function contentList(){
   const own=teamPick();
   const row=t=>{const late=t.status!=="done"&&t.start<TODAY&&(t.cst||"producao")==="producao", u=safeUrl(t.link), mine=canEdit(t);
     return `<div class="crow2${(t.cst||"producao")==="postado"?" done":""}">
-    <button type="button" class="ctitle" data-open="${t.id}"><span class="ctag">${esc(CTIPO[t.ctipo||"conversao"])}</span>${esc(t.title)}${late?' <span class="late">atrasado</span>':""}</button>
+    <button type="button" class="ctitle" ${u?`data-olink="${esc(u)}"`:`data-open="${t.id}"`} title="${u?"Abre a pasta do Drive. Para editar, use o lápis.":"Abrir"}"><span class="ctag">${esc(CTIPO[t.ctipo||"conversao"])}</span>${esc(t.title)}${late?' <span class="late">atrasado</span>':""}</button>
     <select class="sel sm" data-cf="${t.id}:owner" aria-label="Responsável"${mine?"":" disabled"}>${(mine?[...new Set([...teamPick(),person(t.owner)].filter(p=>p&&p.id&&p.id!=="time"))]:TEAM).map(p=>`<option value="${p.id}"${t.owner===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}${t.owner==="time"?'<option value="time" selected>Time todo</option>':""}</select>
     <label class="cdl"><small>Entrega</small><input type="date" class="sel sm" data-cf="${t.id}:start" value="${esc(t.start)}"${mine?"":" disabled"}></label>
     <label class="cdl"><small>Postagem</small><input type="date" class="sel sm" data-cf="${t.id}:cpost" value="${esc(t.cpost||"")}"${mine?"":" disabled"}></label>
     <select class="sel sm cst-${t.cst||"producao"}" data-cf="${t.id}:cst" aria-label="Etapa"${mine?"":" disabled"}>${CSTS.map(c=>`<option value="${c.id}"${(t.cst||"producao")===c.id?" selected":""}>${c.name}</option>`).join("")}</select>
-    ${u?`<a class="mini" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Abrir</a>`:`<span></span>`}</div>`};
+    ${u?`<button type="button" class="mini" data-open="${t.id}" aria-label="Editar">✎</button>`:`<span></span>`}</div>`};
   const groups=CSTS.map(c=>({c,items:all.filter(t=>(t.cst||"producao")===c.id&&!(c.id==="postado"&&(t.cpost||t.start)<monthAgo)).sort(ord)}));
   return `<form class="cadd" id="cAdd" autocomplete="off"><input class="inp" id="caTitle" required maxlength="160" placeholder="Novo conteúdo (ex.: Carrossel 70: hook de autoridade)" aria-label="Novo conteúdo">
     <select class="sel" id="caTipo" aria-label="Tipo">${Object.entries(CTIPO).map(([k,v])=>`<option value="${k}"${(ctab||"conversao")===k?" selected":""}>${v}</option>`).join("")}</select>
@@ -1169,7 +1205,7 @@ function renderBoard(){
   $("#vBoard").innerHTML=`<div class="stack">
   <div class="phead"><div><div class="eyebrow">${sub}</div><h1>Quadro ${ar==="all"?"do <em>time</em>":"de <em>"+esc((BAREAS.find(x=>x.id===ar)||{}).name||"")+"</em>"}</h1></div>
   <div class="actions"><div class="seg" role="group" aria-label="Ver por"><button type="button" data-group="etapa" aria-pressed="${group==="etapa"}">Por etapa</button><button type="button" data-group="conteudo" aria-pressed="${group==="conteudo"}">Conteúdos</button><button type="button" data-group="owner" aria-pressed="${group==="owner"}">Por pessoa</button></div>
-  ${group==="conteudo"?`<div class="seg" role="group" aria-label="Tipo de conteúdo"><button type="button" data-ctab="all" aria-pressed="${cTab==="all"}">Todos</button>${Object.entries(CTIPO).map(([k,v])=>`<button type="button" data-ctab="${k}" aria-pressed="${cTab===k}">${v}</button>`).join("")}</div>`:`<select class="sel areasel" id="boardArea" aria-label="Área">${BAREAS.map(x=>`<option value="${x.id}"${ar===x.id?" selected":""}>${x.name}</option>`).join("")}</select>`}
+  ${group==="conteudo"?`<div class="seg" role="group" aria-label="Tipo de conteúdo"><button type="button" data-ctab="all" aria-pressed="${cTab==="all"}">Todos</button>${Object.entries(CTIPO).map(([k,v])=>`<button type="button" data-ctab="${k}" aria-pressed="${cTab===k}">${v}</button>`).join("")}</div><button type="button" class="ghost" data-view="aulas">▶ Aulas da plataforma</button>`:`<select class="sel areasel" id="boardArea" aria-label="Área">${BAREAS.map(x=>`<option value="${x.id}"${ar===x.id?" selected":""}>${x.name}</option>`).join("")}</select>`}
   ${group==="owner"||!isSocio()?"":`<select class="sel" id="boardWho" aria-label="Mostrar tarefas de">${whoOptions(who,"Todo mundo")}</select>`}
   <button type="button" class="primary" data-newtask>+ Nova tarefa</button></div></div>
   ${group==="conteudo"?contentAdd():""}
@@ -1181,7 +1217,7 @@ function renderBoard(){
       return `<div class="card${t.status==="done"?" done":""}" style="--c:${phc(t.phase)}" draggable="${c.id==="processos"?"false":"true"}" data-id="${t.id}" tabindex="0">
         <span class="ph" style="--c:${phc(t.phase)}">${esc(phn(t.phase))}${isC&&t.ctipo?" · "+esc(CTIPO[t.ctipo]||""):""}${t.milestone?" · marco":""}${group!=="etapa"&&isNegTask(t)&&t.status!=="done"?" · inegociável":""}</span>
         <div class="ct">${esc(t.title)}</div>
-        <div class="meta">${group!=="owner"?avatars(t):""}<span class="dates">${isC?"entrega ":""}${short(t.start)}${t.time?" "+esc(t.time):""}${t.end&&t.end!==t.start?" → "+short(t.end):""}${isC&&t.cpost?" · posta "+short(t.cpost):""}</span>${late?'<span class="late">atrasada</span>':""}${depTag(t)}${n?`<span class="ico">${svg("chat")}${n}</span>`:""}${link?`<span class="ico" title="Tem link">${svg("link")}</span>`:""}
+        <div class="meta">${group!=="owner"?avatars(t):""}<span class="dates">${isC?"entrega ":""}${short(t.start)}${t.time?" "+esc(t.time):""}${t.end&&t.end!==t.start?" → "+short(t.end):""}${isC&&t.cpost?" · posta "+short(t.cpost):""}</span>${late?'<span class="late">atrasada</span>':""}${depTag(t)}${n?`<span class="ico">${svg("chat")}${n}</span>`:""}${link?`<a class="ico olink" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="Abrir a pasta / o link" onclick="event.stopPropagation()">${svg("link")}${isC?"Drive":""}</a>`:""}
         <button type="button" class="st ${t.status||"todo"}" data-cycle="${t.id}">${{todo:"A fazer",doing:"Fazendo",done:"Feito"}[t.status||"todo"]}</button></div></div>`}).join("")
     }${c.id==="processos"?`<p class="empty" style="padding:4px 2px">Tarefas e reuniões que se repetem.</p>`:`<button type="button" class="add-col" data-addcol="${c.id}">+ ${group==="conteudo"?"conteúdo":"tarefa"}</button>`}</div>`}).join("")}</div></div>`}`;
 }
@@ -1193,14 +1229,14 @@ function renderIns(){
   $("#tagList").innerHTML=tags.map(t=>`<option value="${esc(t)}"></option>`).join("");
   if(insTag!=="all"&&!tags.includes(insTag))insTag="all";
   const order={agora:0,nova:1,depois:2,tarefa:3};
-  const list=all.filter(i=>(insWho==="all"||i.owner===insWho)&&(insSt==="todos"||(insSt==="ativos"?i.status!=="tarefa":insS(i)===insSt))&&(insTag==="all"||(i.tag||"").trim()===insTag))
+  const list=all.filter(i=>(insWho==="all"||i.owner===insWho)&&(insSt==="todos"||(insSt==="ativos"?!["tarefa","arquivo"].includes(i.status):insS(i)===insSt))&&(insTag==="all"||(i.tag||"").trim()===insTag))
     .sort((a,b)=>(order[insS(a)]??1)-(order[insS(b)]??1)||(a.createdAt||"").localeCompare(b.createdAt||""));
   const inbox=all.filter(i=>(i.status||"nova")==="nova").length;
   $("#vIns").innerHTML=`<div class="stack">
-  <div class="phead"><div><div class="eyebrow">${inbox} na caixa de entrada · ${all.length} no total</div><h1>Central de <em>insights</em></h1><p class="lede">O mural do time. Anote tudo aqui. Ficou parado sem uso? Continua na caixa de entrada. Vai ser feito? Vai para <b>Prioridade</b>. Ideia boa para depois? <b>Algum dia</b>.</p></div>
+  <div class="phead"><div><div class="eyebrow">${inbox} na caixa de entrada · ${all.length} no total</div><h1>Central de <em>insights</em></h1><p class="lede">Anote tudo na caixa de entrada. Toda terça, no Alinhamento, cada líder esvazia a caixa da sua área com um clique: <b>Prioridade</b> (vai ser feito), <b>Virar tarefa</b> (tem dono e data), <b>Algum dia</b> ou <b>Arquivar</b>. Insights automáticos dos Números com mais de 14 dias vão sozinhos para o arquivo.</p></div>
   <div class="actions"><button type="button" class="primary" data-newins>+ Novo insight</button></div></div>
   <div class="ifilters">
-    <select class="sel" id="insSt" aria-label="Gaveta">${[{id:"ativos",name:"Todos os abertos"},...INS_ST,{id:"todos",name:"Tudo, inclusive os que viraram tarefa"}].map(x=>`<option value="${x.id}"${insSt===x.id?" selected":""}>${x.name}</option>`).join("")}</select>
+    <div class="seg ibar" role="group" aria-label="Gaveta">${[...INS_ST,{id:"ativos",name:"Todos abertos"}].map(x=>{const n=x.id==="ativos"?all.filter(i=>!["tarefa","arquivo"].includes(i.status)).length:all.filter(i=>insS(i)===x.id).length;return `<button type="button" data-insst="${x.id}" aria-pressed="${insSt===x.id}">${x.name} <b>${n}</b></button>`}).join("")}</div>
     <select class="sel" id="insTagSel" aria-label="Tema"><option value="all">Todos os temas</option>${tags.map(t=>`<option value="${esc(t)}"${insTag===t?" selected":""}>${esc(t)}</option>`).join("")}</select>
     <select class="sel" id="insWhoSel" aria-label="Dono">${whoOptions(insWho,"Todos os donos")}</select>
   </div>
@@ -1209,10 +1245,11 @@ function renderIns(){
     const nowN=all.filter(i=>(i.area||"funil")===a.id&&insS(i)==="agora").length;
     return `<div class="area"><h3>${a.name}<span>${items.length}</span></h3><div class="lead">${a.lead}</div>${nowN>3?`<div class="warn">${nowN} em Prioridade. O combinado é no máximo 3 por área: escolham o que vem primeiro.</div>`:""}${
       items.length?items.map(i=>`<div class="ins st-${insS(i)}" style="--c:var(--ph-${a.c})">
-        ${i.tag?`<span class="ph" style="--c:var(--ph-${a.c})">${esc(i.tag)}</span>`:""}<p>${esc(i.text)}</p>
+        ${i.tag?`<span class="ph" style="--c:var(--ph-${a.c})">${esc(i.tag)}</span>`:""}${i.createdAt?` <span class="age">${(a=>/\//.test(a)?"desde "+a:"há "+a)(ago(i.createdAt))}</span>`:""}<p>${esc(i.text)}</p>
+        ${insS(i)==="nova"?`<div class="qa"><button type="button" class="mini" data-iq="${i.id}:agora">Prioridade</button><button type="button" class="mini" data-totask="${i.id}">Virar tarefa</button><button type="button" class="mini" data-iq="${i.id}:depois">Algum dia</button><button type="button" class="mini" data-iq="${i.id}:arquivo">Arquivar</button></div>`:""}
         <div class="ins-act">${avatar(i.owner||"time")}
-          <select data-ist="${i.id}" aria-label="Gaveta do insight">${INS_ST.map(x=>`<option value="${x.id}"${insS(i)===x.id?" selected":""}>${x.name}</option>`).join("")}</select>
-          ${i.status==="tarefa"&&i.taskId&&tasks.get(i.taskId)?`<button type="button" class="mini" data-open="${i.taskId}">Ver tarefa</button>`:`<button type="button" class="mini" data-totask="${i.id}">Virar tarefa</button>`}
+          ${insS(i)==="nova"?"":`<select data-ist="${i.id}" aria-label="Gaveta do insight">${INS_ST.map(x=>`<option value="${x.id}"${insS(i)===x.id?" selected":""}>${x.name}</option>`).join("")}</select>
+          ${i.status==="tarefa"&&i.taskId&&tasks.get(i.taskId)?`<button type="button" class="mini" data-open="${i.taskId}">Ver tarefa</button>`:`<button type="button" class="mini" data-totask="${i.id}">Virar tarefa</button>`}`}
           <button type="button" class="mini del${insDelArmed===i.id?" armed":""}" data-idel="${i.id}">${insDelArmed===i.id?"Confirmar":"Excluir"}</button>
         </div></div>`).join(""):`<p class="empty">Nada aqui com esses filtros.</p>`
     }</div>`}).join("")}</div></div>`;
@@ -1263,11 +1300,12 @@ function renderTeam(){
 }
 
 /* inegociáveis da semana de cada pessoa (sócios definem na segunda) */
+function focusLine(p){const f=focus.get(focusId(p,TODAY)), t=f&&tasks.get(f.taskId);return `<div class="negtoday${t&&t.status==="done"?" done":""}"><small>★ Hoje:</small> ${t?`<span>${esc(t.title)}</span>${t.status==="done"?" ✓":""}`:'<span class="muted">não escolheu</span>'}</div>`}
 function negTeamHtml(){
   const vis=visibleTeam(); if(!vis.length)return "";
   const so=isSocio(), wk=`${short(WS)} a ${short(WE)}`;
-  return `<div class="card-s chart" id="negTeam"><h3>Inegociáveis da semana <span style="font-weight:600;color:var(--muted);font-size:12px">· ${wk}${so?" · escreva até 5 por pessoa; cada um marca o que cumpriu":""}</span></h3>
-  <div class="negteam">${vis.map(p=>{const it=negItems(p.id), dn=it.filter(i=>i.done).length;return `<div class="ngp"><div class="hd">${avatar(p.id,24)}<b>${esc(p.name)}</b><small>${it.length?`${dn}/${it.length}`:"nenhum ainda"}</small></div>${negHtml(p.id,so,so||p.id===me)}</div>`}).join("")}</div></div>`;
+  return `<div class="card-s chart" id="negTeam"><h3>Inegociáveis da semana <span style="font-weight:600;color:var(--muted);font-size:12px">· ${wk} · até ${NEG_MAX} por pessoa, cada um escreve os seus na segunda e marca o que cumpriu; a estrela mostra o inegociável de hoje</span></h3>
+  <div class="negteam">${vis.map(p=>{const it=negItems(p.id), dn=it.filter(i=>i.done).length;return `<div class="ngp"><div class="hd">${avatar(p.id,24)}<b>${esc(p.name)}</b><small>${it.length?`${dn}/${it.length}`:"nenhum ainda"}</small></div>${focusLine(p.id)}${negHtml(p.id,so||p.id===me,so||p.id===me)}</div>`}).join("")}</div></div>`;
 }
 /* reuniões */
 const attOf=t=>Array.isArray(t.att)&&t.att.length?t.att:["all"];
@@ -1447,21 +1485,24 @@ function metaGrandeHtml(edit){
 const chkId=()=>`${me}_${WS}`;
 function weekReminders(){
   const l=cfg.get("livro")||{}, out=[];
-  cfgItems("lembretes").forEach((x,i)=>out.push({k:"l"+i,t:x.title||x}));
+  cfgItems("lembretes").forEach((x,i)=>out.push(x.freq==="dia"?{k:"d"+i+"_"+TODAY,t:x.title||x,dia:true}:{k:"l"+i,t:x.title||x}));
   if(l.title)out.push({k:"livro",t:l.parte?`Ler ${l.parte} do livro "${l.title}"`:`Ler a parte da semana do livro "${l.title}"`});
   return out;
 }
 function remindersHtml(){
   const rs=weekReminders();if(!rs.length||!me)return "";
   const c=(checks.get(chkId())||{}).done||{};
-  return `<div class="card-s box"><h3>Lembretes da semana</h3>${rs.map(r=>`<label class="negi${c[r.k]?" done":""}"><input type="checkbox" class="tick" data-chk="${r.k}"${c[r.k]?" checked":""}><span>${esc(r.t)}</span></label>`).join("")}</div>`;
+  const dd=rs.filter(r=>r.dia), ww=rs.filter(r=>!r.dia);
+  const ln=r=>`<label class="negi${c[r.k]?" done":""}"><input type="checkbox" class="tick" data-chk="${r.k}"${c[r.k]?" checked":""}><span>${esc(r.t)}</span></label>`;
+  const streak=r=>{const i=r.k.split("_")[0];let n=0;for(let k=0;k<7;k++){const ds=addDays(WS,k);if(ds>TODAY)break;if(c[i+"_"+ds])n++}return n};
+  return `<div class="card-s box">${dd.length?`<h3>Todo dia</h3>${dd.map(r=>ln(r)+`<small class="muted" style="margin:-4px 0 4px 30px">${streak(r)} de ${Math.min(7,diff(WS,TODAY)+1)} dias nesta semana</small>`).join("")}`:""}${ww.length?`<h3${dd.length?' style="margin-top:8px"':""}>Lembretes da semana</h3>${ww.map(ln).join("")}`:""}</div>`;
 }
 
 /* cultura */
 let anonSent=false, mgEdit=false, dreamPhoto="";
 function listEditor(key,fields,ph){
   if(!isSocio())return "";
-  return `<form class="mform" data-cfgform="${key}" autocomplete="off">${fields.map(f=>`<input class="inp${f.small?" sm":""}" name="${f.n}" maxlength="${f.max||120}" placeholder="${esc(f.ph)}" aria-label="${esc(f.ph)}"${f.req?" required":""}>`).join("")}<button class="ghost" type="submit">Adicionar</button></form>`;
+  return `<form class="mform" data-cfgform="${key}" autocomplete="off">${fields.map(f=>f.opts?`<select class="sel" name="${f.n}" aria-label="Frequência">${f.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select>`:`<input class="inp${f.small?" sm":""}" name="${f.n}" maxlength="${f.max||120}" placeholder="${esc(f.ph)}" aria-label="${esc(f.ph)}"${f.req?" required":""}>`).join("")}<button class="ghost" type="submit">Adicionar</button></form>`;
 }
 const delBtn=(key,i)=>isSocio()?`<button type="button" class="x" data-cfgdel="${key}:${i}" aria-label="Remover">×</button>`:"";
 function renderCult(){
@@ -1481,7 +1522,7 @@ function renderCult(){
   ${isSocio()?`<form class="mform" id="livroForm" autocomplete="off"><input class="inp" id="lvTitle" maxlength="100" value="${esc(livro.title||"")}" placeholder="Título do livro" aria-label="Título"><input class="inp" id="lvAuthor" maxlength="80" value="${esc(livro.parte||"")}" placeholder="Parte da semana (ex.: capítulos 1 a 3)" aria-label="Parte da semana"><label class="ghost filebtn">Capa<input type="file" id="lvCover" accept="image/*" hidden></label><button class="ghost" type="submit">Salvar livro</button></form>`:""}
   <p class="empty" style="padding:0">Cada um marca a leitura da semana em "Lembretes da semana", na Minha semana.</p></div>
   </div>
-  ${isSocio()?`<div class="card-s chart"><h3>Lembretes da semana (aparecem para todos na Minha semana)</h3>${cfgItems("lembretes").map((x,i)=>`<div class="ben"><span class="vi">🔔</span><div><b>${esc(x.title||x)}</b></div>${delBtn("lembretes",i)}</div>`).join("")||'<p class="empty">Ex.: "Fazer o check-in do TotalPass", "Postar o resultado da semana no grupo".</p>'}${listEditor("lembretes",[{n:"title",ph:"Novo lembrete",req:1,max:120}])}</div>`:""}
+  ${isSocio()?`<div class="card-s chart"><h3>Lembretes (aparecem para todos na Minha semana)</h3>${cfgItems("lembretes").map((x,i)=>`<div class="ben"><span class="vi">🔔</span><div><b>${esc(x.title||x)}</b><small>${x.freq==="dia"?"todo dia":"uma vez por semana"}</small></div>${delBtn("lembretes",i)}</div>`).join("")||'<p class="empty">Ex.: "Fazer o check-in do TotalPass", "Postar o resultado da semana no grupo".</p>'}${listEditor("lembretes",[{n:"title",ph:"Novo lembrete",req:1,max:120},{n:"freq",opts:[["semana","Uma vez por semana"],["dia","Todo dia"]]}])}</div>`:""}
   <div class="card-s chart"><h3>Mural de sonhos</h3><p class="empty" style="padding:0">O que você quer conquistar e por que isso importa. O seu sonho aparece na sua tela inicial todo dia.</p>
   <div class="dreams">${TEAM.map(p=>{const ds=[...sonhos.values()].filter(d=>d.person===p.id).sort((x,y)=>(x.createdAt||"").localeCompare(y.createdAt||""));
     return `<div class="dcard"><div class="hd">${avatar(p.id,30)}<b>${esc(p.name)}</b></div>${ds.length?ds.map(d=>{const ph=safeImg(d.photo);return `<div class="dream">${ph?`<img src="${esc(ph)}" alt="">`:""}<p>${esc(d.text)}</p>${d.why?`<small>${esc(d.why)}</small>`:""}${p.id===me?`<button type="button" class="x" data-ddel="${d.id}" aria-label="Remover sonho">×</button>`:""}</div>`}).join(""):`<p class="empty">Ainda não colocou.</p>`}</div>`}).join("")}</div>
@@ -1541,7 +1582,8 @@ function autoInsights(){
   return out.sort((a,b)=>b.prio-a.prio);
 }
 function spark(id){const s=kSeries(id).slice(-8);if(s.length<2)return "";const vs=s.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs),W=90,H=26;const pts=vs.map((v,i)=>`${(i/(vs.length-1)*W).toFixed(1)},${(H-2-((v-mn)/((mx-mn)||1))*(H-4)).toFixed(1)}`).join(" ");return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
-function pushAutoInsights(){const sent=new Set([...insights.values()].map(i=>i.autoKey).filter(Boolean));autoInsights().filter(x=>x.tone==="bad"&&!sent.has(x.key)).slice(0,3).forEach(x=>saveIns({id:newId("i"),text:x.text,area:kArea(x.kpi).ins,tag:"Números",owner:"time",by:"",status:"nova",autoKey:x.key,createdAt:new Date().toISOString()}))}
+function archiveOldAuto(){if(!isSocio())return;const lim=new Date(Date.now()-14*864e5).toISOString();[...insights.values()].filter(i=>i.autoKey&&(i.status||"nova")==="nova"&&(i.createdAt||"")<lim).forEach(i=>saveIns({...i,status:"arquivo"}))}
+function pushAutoInsights(){archiveOldAuto();const sent=new Set([...insights.values()].map(i=>i.autoKey).filter(Boolean));autoInsights().filter(x=>x.tone==="bad"&&!sent.has(x.key)).slice(0,3).forEach(x=>saveIns({id:newId("i"),text:x.text,area:kArea(x.kpi).ins,tag:"Números",owner:"time",by:"",status:"nova",autoKey:x.key,createdAt:new Date().toISOString()}))}
 function chartBars(ws){
   const W=900,H=220,pl=8,pb=22,pt=10, n=ws.length;if(n<2)return "";
   const tot=ws.map(w=>(Number(w.valores.fat_pago)||0)+(Number(w.valores.fat_org)||0)+(Number(w.valores.fat_com)||0)), mx=Math.max(...tot,1);
@@ -1752,6 +1794,8 @@ function sendComment(){
   setTimeout(()=>{const i=$("#cmText");if(i)i.focus()},0);
 }
 document.addEventListener("click",e=>{
+  if(e.target.closest("[data-goc]")){group="conteudo";store("pv-group2",group);setView("board");return}
+  const lv=e.target.closest("[data-live]");if(lv){const it=livesAll()[Number(lv.dataset.live)];if(it&&safeUrl(it.link))window.open(safeUrl(it.link),"_blank","noopener");else toast(it?`${it.title} · ${livWhen(it)}${it.host?" · "+pname(it.host):""}`:"Live");return}
   const nv=e.target.closest("[data-view]");if(nv){setView(nv.dataset.view);return}
   if(e.target.closest("[data-close]")||e.target.classList.contains("scrim")){closeAll();return}
   if(e.target.closest("#helpBtn")){$("#helpModal").hidden=false;return}
@@ -1822,6 +1866,11 @@ $("#insForm").addEventListener("submit",e=>{
 $("#main").addEventListener("click",e=>{
   if(e.target.closest("[data-tick]")||e.target.closest("[data-negtick]"))return;
   const fo=e.target.closest("[data-focus]");if(fo){toggleFocus(fo.dataset.focus);return}
+  const ng=e.target.closest("[data-negday]");if(ng){const it=negItems(me)[Number(ng.dataset.negday)];if(!it)return;let t=[...tasks.values()].find(x=>x.owner===me&&x.start===TODAY&&x.title===it.text);if(!t){t={id:newId("t"),title:it.text,owner:me,phase:(SETOR_PH[person(me).setor]||["gestao"])[0],start:TODAY,end:"",status:"todo",notes:"Inegociável da semana",milestone:false,deps:[],createdAt:new Date().toISOString()};save(t)}const id=focusId(me,TODAY);write("focus",{id,person:me,date:TODAY,taskId:t.id,done:false},focus);toast("Virou o seu inegociável de hoje");return}
+  const nc=e.target.closest("[data-negcarry]");if(nc){const np=nc.closest("[data-negp]").dataset.negp;setNegItems([...negItems(np),{text:nc.dataset.negcarry,done:false}],np);return}
+  const iq=e.target.closest("[data-iq]");if(iq){const [id,st]=iq.dataset.iq.split(":");const i=insights.get(id);if(i){saveIns({...i,status:st});toast(st==="arquivo"?"Arquivado":st==="agora"?"Foi para Prioridade":"Foi para Algum dia")}return}
+  const isb=e.target.closest("[data-insst]");if(isb){insSt=isb.dataset.insst;render();return}
+  const ol=e.target.closest("[data-olink]");if(ol){window.open(ol.dataset.olink,"_blank","noopener");return}
   const nd=e.target.closest("[data-negdel]");if(nd){const np=nd.closest("[data-negp]").dataset.negp;const items=[...negItems(np)];items.splice(Number(nd.dataset.negdel),1);setNegItems(items,np);return}
   const op=e.target.closest("[data-open]");if(op){const t=tasks.get(op.dataset.open);if(t)openModal(t);return}
   if(e.target.closest("[data-gconn]")){sb.functions.invoke("google",{body:{action:"start"}}).then(({data,error})=>{if(!error&&data&&data.url)location.href=data.url;else toast("A conexão com o Google ainda não foi configurada.")});return}
@@ -1883,7 +1932,8 @@ $("#main").addEventListener("change",e=>{
   if(t.id==="nfWeek"){numWeek=t.value;render();return}
   if(t.id==="boardArea"){bArea=t.value;store("pv-barea",bArea);render();return}
   if(t.matches("[data-bf]")){const [id,k]=t.dataset.bf.split(":"), b=bonus.get(id);if(!b)return;const v=t.value===""?null:Number(t.value);write("bonus",{...b,[k]:v},bonus);return}
-  if(t.matches("[data-tick]")){const x=tasks.get(t.dataset.tick);if(x){save({...x,status:t.checked?"done":"todo"});toast(t.checked?"Feito! Um passo a mais.":"Reaberta")}return}
+  if(t.matches("[data-tick]")){const x=tasks.get(t.dataset.tick);if(x&&x.rec&&x.meeting){t.checked=false;toast("Reunião recorrente: não precisa marcar, ela se repete toda semana.");return}if(x){save({...x,status:t.checked?"done":"todo"});toast(t.checked?"Feito! Um passo a mais.":"Reaberta")}return}
+  if(t.id==="focusPick"&&t.value){toggleFocus(t.value);return}
   if(t.matches("[data-negtick]")){const np=t.closest("[data-negp]").dataset.negp;const items=negItems(np).map((it,k)=>k===Number(t.dataset.negtick)?{...it,done:t.checked}:it);setNegItems(items,np);return}
   if(t.matches("[data-chk]")){const c=checks.get(chkId())||{id:chkId(),person:me,week:WS,done:{}};write("checks",{...c,done:{...(c.done||{}),[t.dataset.chk]:t.checked}},checks);if(t.checked)toast("Boa!");return}
   if(t.matches("[data-fase]")){const [i,f]=t.dataset.fase.split(":");const it=cfgItems("fases").map(x=>({...x}));if(it[i]){it[i][f]=t.value;setCfg("fases",{items:it})}return}
@@ -1911,7 +1961,9 @@ $("#main").addEventListener("submit",e=>{
   if(e.target.id==="dashForm"){e.preventDefault();const u=safeUrl($("#dashUrl").value);if(!u&&$("#dashUrl").value.trim()){toast("Cole um link começando com https://");return}write("config",{id:"dashboard",...(cfg.get("dashboard")||{}),url:u},cfg);toast(u?"Painel ligado":"Link removido");return}
   if(e.target.id==="dinsForm"){e.preventDefault();const text=$("#diText").value.trim();if(!text)return;write("dashins",{id:newId("d"),text,by:me||"",at:new Date().toISOString()},dashIns);toast("Anotado");return}
   if(e.target.classList.contains("negForm")){e.preventDefault();const np=e.target.closest("[data-negp]").dataset.negp, inp=e.target.querySelector("input"), text=inp.value.trim();if(!text)return;setNegItems([...negItems(np),{text,done:false}],np);return}
-  const cf=e.target.closest("[data-cfgform]");if(cf){e.preventDefault();const k=cf.dataset.cfgform, o={};cf.querySelectorAll("input").forEach(x=>{o[x.name]=x.value.trim()});if(o.url)o.url=safeUrl(o.url);setCfg(k,{items:[...cfgItems(k),o]});toast("Adicionado");return}
+  if(e.target.id==="liveForm"){e.preventDefault();const f=e.target, once=f.wd.value==="once";if(once&&!f.date.value){toast("Escolha a data da live");return}
+    setCfg("lives",{items:[...livesAll(),{title:f.title.value.trim(),rec:once?"once":"weekly",wd:once?null:Number(f.wd.value),date:once?f.date.value:"",from:once?"":WS,time:f.time.value,host:f.host.value,link:safeUrl(f.link.value.trim())||""}]});toast("Live adicionada");return}
+  const cf=e.target.closest("[data-cfgform]");if(cf){e.preventDefault();const k=cf.dataset.cfgform, o={};cf.querySelectorAll("input,select").forEach(x=>{o[x.name]=x.value.trim()});if(o.url)o.url=safeUrl(o.url);setCfg(k,{items:[...cfgItems(k),o]});toast("Adicionado");return}
   if(e.target.id==="mgForm"){e.preventDefault();setCfg("metaGrande",{metaId:$("#mgMeta").value||"",title:$("#mgTitle").value.trim(),sub:$("#mgSub").value.trim(),progress:Math.max(0,Math.min(100,Number($("#mgProg").value)||0))});mgEdit=false;toast("Meta salva");return}
   if(e.target.id==="livroForm"){e.preventDefault();setCfg("livro",{title:$("#lvTitle").value.trim(),parte:$("#lvAuthor").value.trim()});toast("Livro salvo");return}
   if(e.target.id==="eqForm"){e.preventDefault();const name=$("#eqName").value.trim(), email=$("#eqEmail").value.trim().toLowerCase();if(!name||!email)return;let id=norm(name).split(/\s+/)[0].replace(/[^a-z0-9]/g,"")||newId("p");if(person(id).email&&person(id).email!==email)id=id+Math.random().toString(36).slice(2,5);write("people",{id,name,email,setor:$("#eqSetor").value,papel:$("#eqPapel").value},peopleDocs);rebuildPeople();toast(name+" adicionado. Avise para entrar em \"Primeiro acesso\" com esse e-mail.");return}
@@ -2016,7 +2068,8 @@ function renderAulas(){
   const el=$("#vAulas");
   if(!total){el.innerHTML=`<div class="stack"><div class="phead"><div><div class="eyebrow">Gravação → edição → transcrição → plataforma</div><h1>Aulas da <em>plataforma</em></h1></div></div><p class="empty">Ainda não há aulas cadastradas.</p></div>`;return}
   el.innerHTML=`<div class="stack">
-  <div class="phead"><div><div class="eyebrow">Gravação → edição → transcrição → plataforma · ${ok} de ${total} no lugar certo</div><h1>Aulas da <em>plataforma</em></h1></div>
+  <div class="seg" role="group" aria-label="Conteúdo" style="width:fit-content"><button type="button" data-goc>Conteúdos</button><button type="button" aria-pressed="true">Aulas da plataforma</button></div>
+  <div class="phead"><div><div class="eyebrow">Conteúdo · Gravação → edição → transcrição → plataforma · ${ok} de ${total} no lugar certo</div><h1>Aulas da <em>plataforma</em></h1></div>
   <div class="actions"><input class="sel asearch" id="aBusca" type="search" placeholder="Buscar aula" value="${esc(aBusca)}" aria-label="Buscar aula">
   <select class="sel" id="aLinha" aria-label="Linha">${ALINHAS.map(([k,v])=>`<option value="${k}"${aLinha===k?" selected":""}>${v}</option>`).join("")}</select>
   <select class="sel" id="aResp" aria-label="Responsável"><option value="all">Todo mundo</option>${resps.map(r=>`<option value="${esc(r)}"${aResp===r?" selected":""}>${esc(aRespName(r))}</option>`).join("")}</select>
