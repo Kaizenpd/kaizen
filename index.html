@@ -561,6 +561,7 @@ a.olink{display:inline-flex;align-items:center;gap:3px;color:var(--accent);text-
 .avs{display:inline-flex}.avs .av+.av{margin-left:-7px;box-shadow:0 0 0 2px var(--surface)}.avmore{font-style:normal;font-size:10px;font-weight:800;color:var(--muted);margin-left:3px;align-self:center}
 .cowith{color:var(--accent);font-weight:700}
 #coBox .chips{gap:6px}#coBox .mini{border-style:dashed}
+.togs{margin:-2px 0 10px}.togs .tog{border:0;background:none;padding:0;margin:0}.togs .tog>summary{display:inline-flex;cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--accent);padding:6px 12px;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:999px}.togs .tog>summary::-webkit-details-marker{display:none}.togs .tog[open]>summary{margin-bottom:10px;border-style:solid}.togs #coBox>.lbl{display:none}
 .negteam{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .ngp{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .ngp .hd{display:flex;align-items:center;gap:8px}.ngp .hd small{margin-left:auto;color:var(--muted);font-weight:700}
@@ -625,16 +626,34 @@ a.olink{display:inline-flex;align-items:center;gap:3px;color:var(--accent);text-
       <div class="f"><label for="fOwner">Responsável</label><select id="fOwner"></select></div>
       <div class="f"><label for="fPhase">Frente</label><select id="fPhase"></select></div>
     </div>
-    <div class="f cobox" id="coBox"><span class="lbl">Mais responsáveis <small style="text-transform:none;letter-spacing:0;font-weight:600">(todos veem a tarefa na própria semana)</small></span><div class="chips" id="fCo"></div></div>
-    <div class="row2">
-      <div class="f"><label for="fStart">Data</label><input type="date" id="fStart" required min="2026-01-01" max="2027-12-31"></div>
-      <div class="f"><label for="fEnd">Até (se durar vários dias)</label><input type="date" id="fEnd" min="2026-01-01" max="2027-12-31"></div>
+    <div class="togs"><details class="more tog" id="fCoD"><summary>Mais responsáveis</summary>
+      <div class="f cobox" id="coBox"><span class="lbl">Mais responsáveis <small style="text-transform:none;letter-spacing:0;font-weight:600">(todos veem a tarefa na própria semana)</small></span><div class="chips" id="fCo"></div></div>
+    </details></div>
+    <div class="f"><label for="fStart">Data</label><input type="date" id="fStart" required min="2026-01-01" max="2027-12-31"></div>
+    <div class="togs"><details class="more tog" id="fTimeD"><summary>Adicionar horário</summary>
+      <div class="row2">
+        <div class="f"><label for="fTime">Horário</label><input type="time" id="fTime"></div>
+        <div class="f"><label for="fEnd">Até (se durar vários dias)</label><input type="date" id="fEnd" min="2026-01-01" max="2027-12-31"></div>
+      </div>
+    </details></div>
+    <details class="more" id="fMore"><summary>Mais detalhes <small>status, notas, reunião, link, meta, critério e dependência</small></summary>
+    <div class="f"><label for="fStatus">Status</label><select id="fStatus"><option value="todo">A fazer</option><option value="doing">Fazendo</option><option value="done">Feito</option></select></div>
+    <div class="f"><label for="fNotes">Notas</label><textarea id="fNotes" maxlength="2000"></textarea></div>
+    <label class="chk" for="fMeet"><input type="checkbox" id="fMeet"> É reunião: mandar convite por e-mail para a agenda de cada participante</label>
+    <div class="meetbox" id="meetBox" hidden>
+      <div class="f"><span class="lbl">Participantes</span><div class="chips" id="fAtt"></div></div>
+      <div class="f"><span class="lbl">Opcionais <small style="text-transform:none;letter-spacing:0;font-weight:600">(convidados, entram quando quiserem)</small></span><div class="chips" id="fOpt"></div></div>
+      <div class="row2">
+        <div class="f"><label for="fDur">Duração</label><select id="fDur"><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option></select></div>
+        <div class="f"><label for="fRec">Repetir</label><select id="fRec"><option value="">Não repete</option><option value="weekdays">Todo dia útil (seg a sex)</option><option value="weekly">Toda semana, mesmo dia</option><option value="monthly">Todo mês, mesmo dia</option></select></div>
+      </div>
+      <div class="f"><label for="fCall">Link da chamada (Meet, Zoom)</label><input id="fCall" type="url" inputmode="url" placeholder="https://meet.google.com/..." maxlength="600"></div>
+      <div class="f"><label for="fObj">Objetivo da reunião</label><input id="fObj" maxlength="240" placeholder="Para que serve esta reunião"></div>
+      <div class="row2"><div class="f"><label for="fPauta">Pauta</label><textarea id="fPauta" maxlength="1200" rows="3" placeholder="1. Indicadores  2. Entregas  3. Pendências"></textarea></div>
+      <div class="f"><label for="fPrep">Quem prepara</label><select id="fPrep"></select></div></div>
+      <div id="decBox"></div>
+      <p class="hint" id="meetHint">Cada participante recebe o convite no e-mail e ele entra na agenda. Mudou a data ou cancelou? A agenda de todos se atualiza sozinha. Com o Google Agenda conectado, deixe o link da chamada vazio que o Meet é criado sozinho.</p>
     </div>
-    <div class="row2">
-      <div class="f"><label for="fTime">Horário (opcional)</label><input type="time" id="fTime"></div>
-      <div class="f"><label for="fStatus">Status</label><select id="fStatus"><option value="todo">A fazer</option><option value="doing">Fazendo</option><option value="done">Feito</option></select></div>
-    </div>
-    <details class="more" id="fMore"><summary>Mais detalhes <small>link, meta, critério, marco e dependência</small></summary>
     <div class="f"><label for="fLink">Link (Drive, documento, página)</label><input id="fLink" type="url" inputmode="url" placeholder="https://drive.google.com/..." maxlength="600"></div>
     <div id="fLinkOpen"></div>
     <div class="row2">
@@ -657,22 +676,6 @@ a.olink{display:inline-flex;align-items:center;gap:3px;color:var(--accent);text-
       <div class="f"><label for="fCPost">Data de postagem</label><input type="date" id="fCPost" min="2026-01-01" max="2027-12-31"></div>
       <p class="hint">A "Data" acima é a data de entrega. Marcar "Postado" conclui a tarefa.</p>
     </div>
-    <label class="chk" for="fMeet"><input type="checkbox" id="fMeet"> É reunião: mandar convite por e-mail para a agenda de cada participante</label>
-    <div class="meetbox" id="meetBox" hidden>
-      <div class="f"><span class="lbl">Participantes</span><div class="chips" id="fAtt"></div></div>
-      <div class="f"><span class="lbl">Opcionais <small style="text-transform:none;letter-spacing:0;font-weight:600">(convidados, entram quando quiserem)</small></span><div class="chips" id="fOpt"></div></div>
-      <div class="row2">
-        <div class="f"><label for="fDur">Duração</label><select id="fDur"><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option></select></div>
-        <div class="f"><label for="fRec">Repetir</label><select id="fRec"><option value="">Não repete</option><option value="weekdays">Todo dia útil (seg a sex)</option><option value="weekly">Toda semana, mesmo dia</option><option value="monthly">Todo mês, mesmo dia</option></select></div>
-      </div>
-      <div class="f"><label for="fCall">Link da chamada (Meet, Zoom)</label><input id="fCall" type="url" inputmode="url" placeholder="https://meet.google.com/..." maxlength="600"></div>
-      <div class="f"><label for="fObj">Objetivo da reunião</label><input id="fObj" maxlength="240" placeholder="Para que serve esta reunião"></div>
-      <div class="row2"><div class="f"><label for="fPauta">Pauta</label><textarea id="fPauta" maxlength="1200" rows="3" placeholder="1. Indicadores  2. Entregas  3. Pendências"></textarea></div>
-      <div class="f"><label for="fPrep">Quem prepara</label><select id="fPrep"></select></div></div>
-      <div id="decBox"></div>
-      <p class="hint" id="meetHint">Cada participante recebe o convite no e-mail e ele entra na agenda. Mudou a data ou cancelou? A agenda de todos se atualiza sozinha. Com o Google Agenda conectado, deixe o link da chamada vazio que o Meet é criado sozinho.</p>
-    </div>
-    <div class="f"><label for="fNotes">Notas</label><textarea id="fNotes" maxlength="2000"></textarea></div>
     <div class="comments" id="cmBox"></div>
     <div class="foot">
       <button type="button" class="danger" id="delBtn">Excluir</button>
@@ -1759,7 +1762,8 @@ function openModal(t,d={}){
   $("#depWho").innerHTML=`<option value="">Quem libera…</option>`+TEAM.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
   $("#depType").value="task";$("#depTask").hidden=false;$("#depText").hidden=true;$("#depText").value="";
   renderDeps();
-  $("#fMore").open=!!(v.link||v.meta||v.criterio||v.milestone||(Array.isArray(v.deps)&&v.deps.length)||d.criterio);
+  $("#fMore").open=!!(v.link||v.meta||v.criterio||v.milestone||(Array.isArray(v.deps)&&v.deps.length)||d.criterio||v.meeting||d.meeting||v.notes||(v.status&&v.status!=="todo"));
+  $("#fCoD").open=Array.isArray(v.co)&&v.co.filter(p=>p&&p!==v.owner).length>0;$("#fTimeD").open=!!(v.time||d.time||v.end);
   $("#fObj").value=v.objetivo||"";$("#fPauta").value=v.pauta||"";
   $("#fPrep").innerHTML=`<option value="">A definir</option>`+TEAM.map(p=>`<option value="${p.id}"${v.prep===p.id?" selected":""}>${esc(p.name)}</option>`).join("");
   renderDecs();
@@ -1936,6 +1940,7 @@ $("#main").addEventListener("change",e=>{
   if(t.id==="boardArea"){bArea=t.value;store("pv-barea",bArea);render();return}
   if(t.matches("[data-bf]")){const [id,k]=t.dataset.bf.split(":"), b=bonus.get(id);if(!b)return;const v=t.value===""?null:Number(t.value);write("bonus",{...b,[k]:v},bonus);return}
   if(t.matches("[data-tick]")){const x=tasks.get(t.dataset.tick);if(x&&x.rec&&x.meeting){t.checked=false;toast("Reunião recorrente: não precisa marcar, ela se repete toda semana.");return}if(x){save({...x,status:t.checked?"done":"todo"});toast(t.checked?"Feito! Um passo a mais.":"Reaberta")}return}
+  if(t.id==="fMeet"&&t.checked){$("#fTimeD").open=true;$("#fMore").open=true}
   if(t.id==="focusPick"&&t.value){toggleFocus(t.value);return}
   if(t.matches("[data-negtick]")){const np=t.closest("[data-negp]").dataset.negp;const items=negItems(np).map((it,k)=>k===Number(t.dataset.negtick)?{...it,done:t.checked}:it);setNegItems(items,np);return}
   if(t.matches("[data-chk]")){const c=checks.get(chkId())||{id:chkId(),person:me,week:WS,done:{}};write("checks",{...c,done:{...(c.done||{}),[t.dataset.chk]:t.checked}},checks);if(t.checked)toast("Boa!");return}
