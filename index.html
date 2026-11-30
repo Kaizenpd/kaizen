@@ -1677,7 +1677,7 @@ async function del(col,id,map){
   try{await db.collection(col).doc(id).delete();if(col==="tasks"&&old&&old.tt)ttPush({id,deleted:true,tt:old.tt})}catch(e){toast("Não deu para excluir. Tente de novo.")}
 }
 const save=t=>write("tasks",t,tasks), saveIns=i=>write("insights",i,insights);
-async function setMe(pid,silent){
+async function setMe(pid,silent){if(tasksAll)setTimeout(()=>{tasks=privF(tasksAll);render()},0);
   me=pid;store("pv-me",pid);render();
   if(db&&uid&&(!members.get(uid)||members.get(uid).person!==pid)){
     members.set(uid,{id:uid,person:pid});
@@ -1687,7 +1687,10 @@ async function setMe(pid,silent){
 }
 function guessMe(){const first=norm(myName).split(/\s+/)[0];if(!first)return "";const p=TEAM.find(p=>p.alias.includes(first));return p?p.id:""}
 function emailPerson(){const p=PEOPLE.find(x=>x.email&&x.email===myEmail);return p?p.id:""}
+let tasksAll=null;
+const privF=m=>{const out=new Map();for(const [k,t] of m)if(!(t&&t.priv&&t.meeting&&!(realMe?false:inMeet(t,me))))out.set(k,t);return out};
 function resolveMe(){
+  if(tasksAll)tasks=privF(tasksAll);
   if(!peopleLoaded)return;
   const p=emailPerson();
   if(realMe){realMe=p;render();return}
@@ -2172,7 +2175,7 @@ function startApp(session){
   uid=session.user.id;myEmail=(session.user.email||"").trim().toLowerCase();myName=myEmail.split("@")[0].replace(/[._\-0-9]+/g," ");myAvatar="";me=emailPerson()||load("pv-me","");
   db=makeDb();startRealtime();
   const sub=(col,setter,onErr)=>db.collection(col).onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const v=d.data();if(v)m.set(d.id,{id:d.id,...v})});setter(m);render();if(!$("#modal").hidden&&editing)renderComments()},onErr||(()=>{}));
-  sub("tasks",m=>{tasks=m;ready=true},()=>toast("Não deu para carregar. Recarregue a página."));
+  sub("tasks",m=>{tasksAll=m;tasks=privF(m);ready=true},()=>toast("Não deu para carregar. Recarregue a página."));
   sub("insights",m=>{insights=m});
   sub("comments",m=>{comments=m});
   sub("focus",m=>{focus=m});
