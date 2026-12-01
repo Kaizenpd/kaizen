@@ -856,6 +856,7 @@ let db=null, uid=null, myAvatar="", myName="", myEmail="", ready=false;
 /* cada login é sempre a mesma pessoa: o perfil vem do e-mail, não dá para trocar */
 let tasks=new Map(), insights=new Map(), members=new Map(), comments=new Map(), focus=new Map(), negs=new Map(), membersReady=false;
 let peopleLoaded=false, decisoes=new Map(), editDeps=[], pendingDec=null, calColor=load("pv-calcolor","frente"), tlStart=load("pv-tl",""), checks=new Map(), metricas=new Map(), acoes=new Map(), teamSetor=load("pv-tsetor","all");
+let meses=new Map(), numPer=load("pv-numper","sem"), numMonth="", mesSyncing=false;
 let semanas=new Map(), numEdit=false, numWeek="", redes=new Map(), numTab=load("pv-numtab","vendas"), redeEdit=null;
 let bonus=new Map(), blog=new Map(), bMes=TODAY.slice(0,7), bAdd=null, bDelArmed=null;
 let sonhos=new Map(), metas=new Map(), anon=new Map(), dashIns=new Map(), cfg=new Map(), metaDelArmed=null;
@@ -1548,7 +1549,8 @@ function renderNum(){
   <div class="phead"><div><div class="eyebrow">Todos com clareza</div><h1>Nossos <em>números</em></h1><p class="lede">Os números chegam sozinhos do VK Metrics. Os gráficos mostram a evolução e o Kaizen escreve os insights e manda cada um para o setor que pode resolver.</p></div>
   <div class="actions">${url?`<a class="primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${svg("link")}Abrir VK Metrics</a>`:""}</div></div>
   <div class="seg" role="group" aria-label="Números" style="width:fit-content"><button type="button" data-numtab="vendas" aria-pressed="${numTab!=="redes"}">Vendas e funil</button><button type="button" data-numtab="redes" aria-pressed="${numTab==="redes"}">Redes sociais</button></div>
-  ${numTab==="redes"?redesHtml():numbersHtml()}
+  ${numTab==="redes"?"":`<div class="seg" role="group" aria-label="Período" style="width:fit-content"><button type="button" data-numper="sem" aria-pressed="${numPer!=="mes"}">Semanal</button><button type="button" data-numper="mes" aria-pressed="${numPer==="mes"}">Mensal</button></div>`}
+  ${numTab==="redes"?redesHtml():numPer==="mes"?monthsHtml():numbersHtml()}
   ${numTab==="redes"?"":`<div class="card-s chart"><h3>Métricas e ações</h3><p class="empty" style="padding:0">Para cada métrica, as ações que podem melhorá-la. Quando uma métrica estiver abaixo, comece por aqui. Qualquer pessoa sugere ações; a boa vai para a Central de insights.</p>
   <div class="mets">${mets.map(m=>{const as=acts.filter(a=>a.metric===m.id);return `<div class="met st-${m.status||"ok"}"><div class="mh"><b>${esc(m.name)}</b>${isSocio()?`<select class="sel sm" data-mstat="${m.id}" aria-label="Situação de ${esc(m.name)}">${Object.entries(MSTATUS).map(([k,v])=>`<option value="${k}"${(m.status||"ok")===k?" selected":""}>${v}</option>`).join("")}</select>`:`<span class="mst">${MSTATUS[m.status||"ok"]}</span>`}</div>
     ${as.length?as.map(a=>`<div class="act"><span>${esc(a.text)}</span>${a.sent?'<span class="mini">Na central</span>':`<button type="button" class="mini" data-asend="${a.id}">Para a central</button>`}${isSocio()||a.by===me?`<button type="button" class="x" data-adel="${a.id}" aria-label="Remover">×</button>`:""}</div>`).join(""):'<p class="empty">Nenhuma ação ainda.</p>'}
@@ -1565,7 +1567,7 @@ const kpis=()=>KPI_BASE;
 const fmtK=(v,un)=>{if(v==null||v==="")return "—";const n=Number(v);if(un==="R$")return "R$ "+n.toLocaleString("pt-BR",{maximumFractionDigits:n<100?2:0});if(un==="%")return n.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";if(un==="x")return n.toLocaleString("pt-BR",{maximumFractionDigits:2})+"x";return n.toLocaleString("pt-BR",{maximumFractionDigits:1})};
 const weeksSorted=()=>[...semanas.values()].filter(w=>w.valores&&!w.parcial).sort((a,b)=>a.id.localeCompare(b.id));
 function kSeries(id){return weeksSorted().map(w=>({w:w.id,v:w.valores[id]})).filter(x=>x.v!=null&&x.v!=="").map(x=>({w:x.w,v:Number(x.v)}))}
-const wLabel=ws=>`${short(ws)} a ${short(addDays(ws,6))}`;
+const wLabel=ws=>ws.length===7?mLabel(ws):`${short(ws)} a ${short(addDays(ws,6))}`;
 function autoInsights(){
   const out=[];const ks=kpis();
   ks.forEach(k=>{const s=kSeries(k.id);if(s.length<2)return;const a=s[s.length-2],b=s[s.length-1];if(!a.v&&!b.v)return;
@@ -1592,7 +1594,7 @@ function chartBars(ws){
   const tot=ws.map(w=>(Number(w.valores.fat_pago)||0)+(Number(w.valores.fat_org)||0)+(Number(w.valores.fat_com)||0)), mx=Math.max(...tot,1);
   const bw=(W-pl*2)/n*0.62, gap=(W-pl*2)/n;
   const seg=[["fat_pago","var(--ph-trafego)","Tráfego pago"],["fat_org","var(--ph-conteudo)","Orgânico"],["fat_com","var(--ph-comercial)","Comercial"]];
-  const bars=ws.map((w,i)=>{let y=H-pb;const x=pl+i*gap+(gap-bw)/2;return seg.map(([k,c,nm])=>{const v=Number(w.valores[k])||0,h=v/mx*(H-pb-pt);y-=h;return h>0?`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}" rx="2"><title>${nm} · ${wLabel(w.id)}: ${fmtK(v,"R$")}</title></rect>`:""}).join("")+`<text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" class="ax">${short(w.id)}</text>`}).join("");
+  const bars=ws.map((w,i)=>{let y=H-pb;const x=pl+i*gap+(gap-bw)/2;return seg.map(([k,c,nm])=>{const v=Number(w.valores[k])||0,h=v/mx*(H-pb-pt);y-=h;return h>0?`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}" rx="2"><title>${nm} · ${wLabel(w.id)}: ${fmtK(v,"R$")}</title></rect>`:""}).join("")+`<text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" class="ax">${w.id.length===7?mShort(w.id):short(w.id)}</text>`}).join("");
   return `<div class="chart2"><div class="ch-h"><b>Faturamento por canal</b><span class="ckey">${seg.map(([k,c,nm])=>`<span><i style="background:${c}"></i>${nm}</span>`).join("")}</span></div><svg viewBox="0 0 ${W} ${H}" class="chsvg" role="img" aria-label="Faturamento por canal nas últimas semanas">${bars}</svg></div>`;
 }
 function chartLine(ws,k,title,un,meta){
@@ -1600,7 +1602,7 @@ function chartLine(ws,k,title,un,meta){
   const W=300,H=150,pl=18,pb=22,pt=14, mx=Math.max(...pts.map(p=>p.v),meta||0)*1.15||1;
   const X=i=>pl+i*(W-pl*2)/(pts.length-1), Y=v=>H-pb-(v/mx)*(H-pb-pt);
   const line=pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
-  return `<div class="chart2 sm"><div class="ch-h"><b>${title}</b><span>${fmtK(pts[pts.length-1].v,un)}</span></div><svg viewBox="0 0 ${W} ${H}" class="chsvg" role="img" aria-label="${title}">${meta?`<line x1="${pl}" x2="${W-pl}" y1="${Y(meta).toFixed(1)}" y2="${Y(meta).toFixed(1)}" class="metaln"/><text x="${W-pl}" y="${(Y(meta)-4).toFixed(1)}" text-anchor="end" class="ax">meta ${fmtK(meta,un)}</text>`:""}<polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3" fill="var(--accent)"><title>${wLabel(p.w)}: ${fmtK(p.v,un)}</title></circle><text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" class="ax">${short(p.w)}</text>`).join("")}</svg></div>`;
+  return `<div class="chart2 sm"><div class="ch-h"><b>${title}</b><span>${fmtK(pts[pts.length-1].v,un)}</span></div><svg viewBox="0 0 ${W} ${H}" class="chsvg" role="img" aria-label="${title}">${meta?`<line x1="${pl}" x2="${W-pl}" y1="${Y(meta).toFixed(1)}" y2="${Y(meta).toFixed(1)}" class="metaln"/><text x="${W-pl}" y="${(Y(meta)-4).toFixed(1)}" text-anchor="end" class="ax">meta ${fmtK(meta,un)}</text>`:""}<polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3" fill="var(--accent)"><title>${wLabel(p.w)}: ${fmtK(p.v,un)}</title></circle><text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" class="ax">${(p.w.length===7?mShort(p.w):short(p.w))}</text>`).join("")}</svg></div>`;
 }
 function numbersHtml(){
   const ks=kpis(), ws=weeksSorted(), last=ws.slice(-1)[0], prev=ws.slice(-2,-1)[0];
@@ -1623,6 +1625,50 @@ function numbersHtml(){
   ${charts}
   <div class="card-s chart"><h3>Insights automáticos</h3><p class="empty" style="padding:0">O Kaizen compara as semanas e escreve sozinho o que mudou. Os que pedem atenção vão automaticamente para a Central de insights, em "Números".</p>
   ${ins.length?`<div class="ains">${ins.map(x=>`<div class="ain ${x.tone}"><span>${x.tone==="bad"?"⚠️":x.tone==="ok"?"🚀":"📊"}</span><p>${x.area?`<b class="iarea">${esc(x.area)}</b> `:""}${esc(x.text)}</p></div>`).join("")}</div>`:'<p class="empty">Aparecem quando houver pelo menos duas semanas de números.</p>'}</div>`;
+}
+
+/* números por mês (consulta o VK pelo mesmo canal da sincronização semanal) */
+const MESN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const mLabel=id=>MESN[Number(id.slice(5,7))-1]+(id.slice(0,4)!==TODAY.slice(0,4)?" "+id.slice(0,4):"");
+const mShort=id=>MESN[Number(id.slice(5,7))-1].slice(0,3)+"/"+id.slice(2,4);
+const canalC=src=>!src?"outros":src.startsWith("paid_")?"pago":(src==="organic_whatsapp"||src==="organic_comercial")?"comercial":src.startsWith("organic_")?"organico":"outros";
+function mesesList(n){const out=[];let y=Number(TODAY.slice(0,4)),m=Number(TODAY.slice(5,7));for(let i=0;i<n;i++){const id=`${y}-${String(m).padStart(2,"0")}`, last=new Date(Date.UTC(y,m,0)).getUTCDate(), b=i===0?TODAY:`${id}-${String(last).padStart(2,"0")}`;out.unshift({id,a:id+"-01",b,parcial:i===0});m--;if(!m){m=12;y--}}return out}
+async function syncMeses(n=6){
+  if(mesSyncing||!isSocio())return;mesSyncing=true;render();
+  try{const list=mesesList(n);
+    for(let i=0;i<list.length;i+=3){const part=list.slice(i,i+3), qs=[];
+      part.forEach(w=>{const f={date:{operator:"$between",value:[w.a,w.b]}};qs.push({metrics:["revenue","purchase_count"],dimensions:["vk_source","purchase.status"],filters_json:JSON.stringify({...f,"purchase.status":{operator:"$in",value:["approved","completed","refunded","chargeback"]}}),limit:500});qs.push({metrics:["spend"],filters_json:JSON.stringify(f)})});
+      const {data,error}=await sb.functions.invoke("vk",{body:{action:"call",name:"vk_analytics_query_batch",args:{queries:qs,parallel:true}}});
+      if(error||!data||!data.ok)throw new Error(error?error.message:(data&&data.error)||"vk");
+      const res=JSON.parse(data.text).results||[];
+      for(let j=0;j<part.length;j++){const w=part[j], sales=res[2*j], sp=res[2*j+1];if(!sales||!sales.success)continue;
+        const c={pago:0,organico:0,comercial:0,outros:0};let fat=0,nn=0,nPago=0,nRef=0;
+        (sales.data||[]).forEach(r=>{const st=r["purchase.status"],rev=Number(r.revenue)||0,cnt=Number(r.purchase_count)||0;if(st==="approved"||st==="completed"){fat+=rev;nn+=cnt;c[canalC(r.vk_source)]+=rev;if(canalC(r.vk_source)==="pago")nPago+=cnt}else nRef+=cnt});
+        const r2=x=>Math.round(x*100)/100, inv=sp&&sp.success?Number((sp.data||[])[0]&&sp.data[0].spend)||0:null;
+        const v={fat:r2(fat),vendas:nn,fat_pago:r2(c.pago),fat_org:r2(c.organico),fat_com:r2(c.comercial),reemb:nn+nRef?r2(nRef/(nn+nRef)*100):0,reemb_n:nRef};
+        if(nn)v.ticket=r2(fat/nn);if(inv!=null&&inv>0){v.invest=r2(inv);v.roas=r2(fat/inv);if(nPago)v.cpa=r2(inv/nPago)}
+        await write("meses",{id:w.id,valores:v,parcial:w.parcial,ate:w.b,fonte:"VK Metrics",at:new Date().toISOString()},meses)}}
+    toast("Números do mês atualizados pelo VK");
+  }catch(e){toast("Não deu para buscar os meses no VK agora")}
+  mesSyncing=false;render();
+}
+function monthsHtml(){
+  const ks=kpis(), ms=[...meses.values()].filter(m=>m.valores).sort((a,b)=>a.id.localeCompare(b.id));
+  const newest=ms.reduce((a,m)=>m.at&&m.at>a?m.at:a,"");
+  if(isSocio()&&!mesSyncing&&(!newest||Date.now()-new Date(newest).getTime()>3*36e5))setTimeout(()=>syncMeses(6),50);
+  if(!ms.length)return `<div class="card-s chart"><h3>Números do mês</h3><p class="empty">${mesSyncing||isSocio()?"Buscando os meses no VK Metrics…":"Os números por mês aparecem quando um sócio abrir esta aba."}</p></div>`;
+  const sel=numMonth&&meses.get(numMonth)?numMonth:ms[ms.length-1].id, cur=meses.get(sel), pi=ms.findIndex(m=>m.id===sel), prev=pi>0?ms[pi-1]:null;
+  const card=k=>{const v=cur.valores[k.id], p=prev?prev.valores[k.id]:null;let d="";
+    if(v!=null&&v!==""&&p!=null&&p!==""&&Number(p)&&!cur.parcial){const pct=Math.round((v-p)/Math.abs(p)*100), good=k.better==="up"?pct>0:k.better==="down"?pct<0:null;d=`<span class="dl ${pct===0?"":good==null?"neu":good?"ok":"bad"}">${pct>0?"▲":pct<0?"▼":"="} ${Math.abs(pct)}%</span>`}
+    const s=ms.map(m=>Number(m.valores[k.id])).filter(x=>!isNaN(x));let sp="";if(s.length>=2){const mn=Math.min(...s),mx=Math.max(...s),W=90,H=26;sp=`<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${s.map((x,i)=>`${(i/(s.length-1)*W).toFixed(1)},${(H-2-((x-mn)/((mx-mn)||1))*(H-4)).toFixed(1)}`).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`}
+    return `<div class="kpi3"><div class="l">${esc(k.name)}</div><div class="v">${fmtK(v,k.un)}</div><div class="kf">${d}${sp}</div></div>`};
+  const cs=ms.slice(-6);
+  return `<div class="card-s chart"><h3>Números do mês <span class="sub" style="font-weight:600;color:var(--muted);font-size:12px">· ${esc(mLabel(sel))}${cur.parcial?` até ${short(cur.ate)} (mês em andamento)`:prev?` · comparado com ${esc(mLabel(prev.id))}`:""}</span></h3>
+  <label class="cdl" style="max-width:240px"><small>Mês</small><select class="sel" id="nfMonth">${ms.slice().reverse().map(m=>`<option value="${m.id}"${m.id===sel?" selected":""}>${esc(mLabel(m.id))}${m.parcial?" (até agora)":""}</option>`).join("")}</select></label>
+  <div class="kgrid">${ks.map(card).join("")}</div>
+  <p class="hint" style="margin:0">Mês fechado do dia 1 ao último dia, direto do VK Metrics. Reembolso = pedidos reembolsados ÷ (aprovados + reembolsados) no mês. ${newest?`Atualizado ${ago(newest)==="agora"?"agora":"há "+ago(newest)}.`:""}</p>
+  ${isSocio()?`<div class="actions" style="justify-content:flex-start"><button type="button" class="primary" data-mesync${mesSyncing?" disabled":""}>${mesSyncing?"Buscando no VK…":"Atualizar meses pelo VK"}</button></div>`:""}</div>
+  ${cs.length>=2?`<div class="card-s chart"><h3>Evolução <span class="sub" style="font-weight:600;color:var(--muted);font-size:12px">· últimos ${cs.length} meses</span></h3>${chartBars(cs)}<div class="chgrid">${chartLine(cs,"reemb","Taxa de reembolso","%",10)}${chartLine(cs,"roas","ROAS","x")}${chartLine(cs,"cpa","CPA (custo por venda)","R$")}</div></div>`:""}`;
 }
 
 /* redes sociais */
@@ -1691,7 +1737,10 @@ async function setMe(pid,silent){if(tasksAll)setTimeout(()=>{tasks=privF(tasksAl
 function guessMe(){const first=norm(myName).split(/\s+/)[0];if(!first)return "";const p=TEAM.find(p=>p.alias.includes(first));return p?p.id:""}
 function emailPerson(){const p=PEOPLE.find(x=>x.email&&x.email===myEmail);return p?p.id:""}
 let tasksAll=null;
-const privF=m=>{const out=new Map();for(const [k,t] of m)if(!(t&&t.priv&&t.meeting&&!(realMe?false:inMeet(t,me))))out.set(k,t);return out};
+const privF=m=>{const out=new Map(), so=me&&isSocio();for(const [k,t] of m){if(!t)continue;
+    if(t.meeting){if(t.priv&&!inMeet(t,me))continue}
+    else if(me&&!so&&t.owner!=="time"&&!isOwner(t,me))continue;
+    out.set(k,t)}return out};
 function resolveMe(){
   if(tasksAll)tasks=privF(tasksAll);
   if(!peopleLoaded)return;
@@ -1702,7 +1751,7 @@ function resolveMe(){
 }
 let realMe="";
 const isAdmin=()=>(realMe||me)==="gabriel";
-function viewAs(p){if(!isAdmin())return;if(!p||p===(realMe||me)){if(realMe){me=realMe;realMe=""}}else{if(!realMe)realMe=me;me=p}bArea="";render();try{window.scrollTo({top:0})}catch(e){}}
+function viewAs(p){if(!isAdmin())return;if(!p||p===(realMe||me)){if(realMe){me=realMe;realMe=""}}else{if(!realMe)realMe=me;me=p}if(tasksAll)tasks=privF(tasksAll);bArea="";render();try{window.scrollTo({top:0})}catch(e){}}
 function viewAsHtml(){if(!isAdmin())return "";return `<label class="vas"><span>Ver como</span><select id="viewAsSel" aria-label="Ver o Kaizen como">${TEAM.map(p=>`<option value="${p.id}"${p.id===me?" selected":""}>${esc(p.name)}${p.id===(realMe||me)?" (eu)":""}</option>`).join("")}</select></label>`}
 function setNegItems(items,p){p=p||me;write("inegociaveis",{id:negId(p,WS),person:p,week:WS,items},negs)}
 function toggleFocus(taskId){
@@ -1892,6 +1941,8 @@ $("#main").addEventListener("click",e=>{
   const re=e.target.closest("[data-redeedit]");if(re){redeEdit=redeEdit===re.dataset.redeedit?null:re.dataset.redeedit;render();return}
   const rd=e.target.closest("[data-redeldel]");if(rd){if(rd.dataset.armed!=="1"){rd.dataset.armed="1";rd.textContent="Confirmar";return}del("redes",rd.dataset.redeldel,redes);return}
   if(e.target.closest("[data-redesync]")){toast("Buscando seguidores…");sb.functions.invoke("social",{body:{action:"atualizar"}}).then(({data,error})=>toast(error||!data?"Não deu agora. Tente de novo.":"Seguidores atualizados"));return}
+  const npb=e.target.closest("[data-numper]");if(npb){numPer=npb.dataset.numper;store("pv-numper",numPer);render();return}
+  if(e.target.closest("[data-mesync]")){syncMeses(6);return}
   if(e.target.closest("[data-vksync]")){toast("Buscando os números no VK Metrics…");sb.functions.invoke("vk",{body:{action:"sync",weeks:8}}).then(({data,error})=>{if(error||!data||!data.ok){toast("Não deu para buscar no VK agora. Tente de novo.");return}setTimeout(()=>{pushAutoInsights();render()},1500);toast("Números atualizados pelo VK")});return}
   if(e.target.closest("[data-numedit]")){numEdit=!numEdit;render();return}
   const me2=e.target.closest("[data-medit]");if(me2){metaEdit=metaEdit===me2.dataset.medit?null:me2.dataset.medit;render();return}
@@ -1937,6 +1988,7 @@ $("#main").addEventListener("change",e=>{
     if(k==="cst"){nx.status=v==="postado"?"done":(x.status==="done"?"todo":x.status);if(v==="postado")toast("Postado!")}
     save(nx);return}
   if(t.id==="nfWeek"){numWeek=t.value;render();return}
+  if(t.id==="nfMonth"){numMonth=t.value;render();return}
   if(t.id==="boardArea"){bArea=t.value;store("pv-barea",bArea);render();return}
   if(t.matches("[data-bf]")){const [id,k]=t.dataset.bf.split(":"), b=bonus.get(id);if(!b)return;const v=t.value===""?null:Number(t.value);write("bonus",{...b,[k]:v},bonus);return}
   if(t.matches("[data-tick]")){const x=tasks.get(t.dataset.tick);if(x&&x.rec&&x.meeting){t.checked=false;toast("Reunião recorrente: não precisa marcar, ela se repete toda semana.");return}if(x){save({...x,status:t.checked?"done":"todo"});toast(t.checked?"Feito! Um passo a mais.":"Reaberta")}return}
@@ -2186,7 +2238,7 @@ function startApp(session){
   sub("focus",m=>{focus=m});
   sub("inegociaveis",m=>{negs=m});
   sub("people",m=>{peopleDocs=m;peopleLoaded=true;rebuildPeople();if(membersReady)resolveMe()});sub("checks",m=>{checks=m});sub("decisoes",m=>{decisoes=m;if(!$("#modal").hidden&&editing)renderDecs()});sub("metricas",m=>{metricas=m});sub("acoes",m=>{acoes=m});
-  sub("sonhos",m=>{sonhos=m});sub("bonus",m=>{bonus=m});sub("redes",m=>{redes=m});sub("semanas",m=>{semanas=m;if(isSocio()&&!window.__autoIns&&insights.size){window.__autoIns=1;setTimeout(pushAutoInsights,1500)}});sub("bonuslog",m=>{blog=m});sub("metas",m=>{metas=m});sub("anonimo",m=>{anon=m});sub("dashins",m=>{dashIns=m});sub("config",m=>{cfg=m});
+  sub("sonhos",m=>{sonhos=m});sub("bonus",m=>{bonus=m});sub("redes",m=>{redes=m});sub("meses",m=>{meses=m});sub("semanas",m=>{semanas=m;if(isSocio()&&!window.__autoIns&&insights.size){window.__autoIns=1;setTimeout(pushAutoInsights,1500)}});sub("bonuslog",m=>{blog=m});sub("metas",m=>{metas=m});sub("anonimo",m=>{anon=m});sub("dashins",m=>{dashIns=m});sub("config",m=>{cfg=m});
   sub("ticktick",m=>{ttStatus=m;ttLabel()});sub("aulas",m=>{aulas=m});
   ttReturn();
   db.collection("members").onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const v=d.data();if(v)m.set(d.id,{id:d.id,...v})});members=m;const first=!membersReady;membersReady=true;if(first)resolveMe();else resolveMe();render()});
