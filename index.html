@@ -561,7 +561,8 @@ a.olink{display:inline-flex;align-items:center;gap:3px;color:var(--accent);text-
 .avs{display:inline-flex}.avs .av+.av{margin-left:-7px;box-shadow:0 0 0 2px var(--surface)}.avmore{font-style:normal;font-size:10px;font-weight:800;color:var(--muted);margin-left:3px;align-self:center}
 .cowith{color:var(--accent);font-weight:700}
 #coBox .chips{gap:6px}#coBox .mini{border-style:dashed}
-.dashcard{display:flex;gap:22px;align-items:flex-start;padding:28px}.dashcard .dic{font-size:44px;line-height:1}.dashcard h2{margin:4px 0 6px;font-family:var(--f-display);font-size:28px}.dashcard p{margin:0 0 14px;max-width:640px}.dashcard .dbtn{display:inline-flex;gap:8px;align-items:center;font-size:16px;padding:12px 20px;text-decoration:none}
+.dashwrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0f14}.dashbar{display:flex;gap:12px;align-items:center;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}.dashbar a{margin-left:auto}
+.dashframe{display:block;width:100%;height:calc(100vh - 230px);min-height:720px;border:0;background:#0b0f14}
 .togs{margin:-2px 0 10px}.togs .tog{border:0;background:none;padding:0;margin:0}.togs .tog>summary{display:inline-flex;cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--accent);padding:6px 12px;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:999px}.togs .tog>summary::-webkit-details-marker{display:none}.togs .tog[open]>summary{margin-bottom:10px;border-style:solid}.togs #coBox>.lbl{display:none}
 .negteam{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .ngp{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -1541,20 +1542,27 @@ function renderCult(){
 
 /* números */
 const MSTATUS={ok:"Bom",atencao:"Atenção",ruim:"Abaixo"};
-/* dashboards das áreas (artefatos publicados no Claude) */
+/* dashboards das áreas: páginas publicadas e atualizadas fora do Kaizen, embutidas aqui.
+   Os endereços dos painéis só de sócios ficam no banco (docs "privado"/"dashs"), que só sócio lê. */
 const DASHS={
-  conteudo:{n:"Conteúdo e criativos",ic:"🎬",u:"https://claude.ai/artifact/1Q6TXiyoZ6Zc9Pt58wU7hD",d:"Números de conteúdo e criativos: o que está performando e o que precisa de ajuste."},
-  atendimento:{n:"Atendimento",ic:"💬",u:"https://claude.ai/artifact/WmQfws6Q6H5M42i4LZmSfx",d:"Números do atendimento e do sucesso do cliente."},
-  comercial:{n:"Comercial",ic:"📞",u:"https://claude.ai/artifact/2ns9Bz3YkMHHobCHLwDUW5",d:"Números do comercial: conversas, vendas e conversão."},
-  geral:{n:"Painel Kaizen · time",ic:"📊",u:"https://claude.ai/artifact/8joKEdJBY7mn9kTn15Sz2i",d:"A visão geral de todas as áreas da Kaizen, para todo mundo saber como a empresa está."}};
-function dashOrder(){if(isSocio())return ["conteudo","atendimento","comercial","geral"];
-  const st=person(me).setor;return st==="conteudo"?["conteudo","geral"]:st==="sucesso"?["atendimento","geral"]:st==="comercial"?["comercial","geral"]:["geral"]}
+  socios:{n:"Geral · sócios",priv:"socios",tall:1},
+  atend_socios:{n:"Atendimento · sócios",priv:"atendimento"},
+  atend:{n:"Atendimento",u:"https://kaizen-paineis-d5191c.pages.dev/atendimento-equipe/"},
+  conteudo:{n:"Conteúdo e criativos",u:"https://kaizen-paineis-d5191c.pages.dev/conteudo/"},
+  comercial:{n:"Comercial",u:"https://kaizen-paineis-d5191c.pages.dev/comercial/"},
+  time:{n:"Painel geral · time",u:"https://kaizen-paineis-d5191c.pages.dev/time/"}};
+let privDash=null, privDashLoading=false;
+async function loadPrivDash(){if(privDashLoading||privDash||!isSocio())return;privDashLoading=true;
+  try{const {data}=await sb.from("docs").select("data").eq("collection","privado").eq("id","dashs").maybeSingle();privDash=(data&&data.data)||{}}catch(e){privDash={}}
+  privDashLoading=false;if(view==="num")render()}
+const dashUrl=k=>{const D=DASHS[k];if(!D)return "";if(D.priv){loadPrivDash();return safeUrl((privDash||{})[D.priv]||"")||""}return D.u};
+function dashOrder(){if(isSocio())return ["socios","atend_socios","conteudo","comercial","time"];
+  const st=person(me).setor;return st==="conteudo"?["conteudo","time"]:st==="sucesso"?["atend","time"]:st==="comercial"?["comercial","time"]:["time"]}
 const numTabs=()=>[...dashOrder().map(k=>"d:"+k),"redes",...(isSocio()?["vk"]:[])];
 const numTabName=t=>t==="redes"?"Redes sociais":t==="vk"?"VK detalhado":(DASHS[t.slice(2)]||{}).n||t;
-function dashHtml(k){const D=DASHS[k];if(!D)return "";
-  return `<div class="card-s dashcard"><div class="dic">${D.ic}</div><div class="dtx"><div class="eyebrow">${k==="geral"?"Para todo mundo da Kaizen":"Dashboard da área"}</div><h2>${esc(D.n)}</h2><p>${esc(D.d)}</p>
-  <a class="primary dbtn" href="${esc(D.u)}" target="_blank" rel="noopener noreferrer">Abrir o dashboard ${svg("link")}</a>
-  <p class="hint">Abre numa aba nova, sempre com os números mais recentes. O Claude não deixa o dashboard aparecer dentro de outro site, por isso ele abre separado.</p></div></div>`}
+function dashHtml(k){const D=DASHS[k];if(!D)return "";const u=dashUrl(k);
+  if(!u)return `<div class="card-s"><p class="empty">${privDashLoading||privDash==null?"Carregando o painel…":"Endereço deste painel ainda não cadastrado."}</p></div>`;
+  return `<div class="dashwrap"><div class="dashbar"><b>${esc(D.n)}</b><span class="muted">atualizado sozinho todo dia</span><a class="mini" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Abrir em tela cheia ↗</a></div><iframe class="dashframe" src="${esc(u)}" title="${esc(D.n)}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>`}
 function renderNum(){
   {const tb=numTabs();if(!tb.includes(numTab))numTab=tb[0];}
   const c=cfg.get("dashboard")||{}, url=safeUrl(c.url), nums=cfgItems("numeros");
@@ -1562,7 +1570,7 @@ function renderNum(){
   const acts=[...acoes.values()].sort((x,y)=>(x.at||"").localeCompare(y.at||""));
   const list=[...dashIns.values()].sort((x,y)=>(y.at||"").localeCompare(x.at||""));
   $("#vNum").innerHTML=`<div class="stack">
-  <div class="phead"><div><div class="eyebrow">Todos com clareza</div><h1>Nossos <em>números</em></h1><p class="lede">${numTab.startsWith("d:")?"O dashboard da sua área primeiro e, ao lado, o painel geral da Kaizen. Clique para abrir, sempre atualizado.":numTab==="vk"?"Os números chegam sozinhos do VK Metrics. Os gráficos mostram a evolução e o Kaizen escreve os insights e manda cada um para o setor que pode resolver.":"Seguidores de cada rede, atualizados todo dia."}</p></div>
+  <div class="phead"><div><div class="eyebrow">Todos com clareza</div><h1>Nossos <em>números</em></h1><p class="lede">${numTab.startsWith("d:")?"O painel da sua área primeiro e, nas abas ao lado, o painel geral da Kaizen. Atualizados sozinhos todo dia.":numTab==="vk"?"Os números chegam sozinhos do VK Metrics. Os gráficos mostram a evolução e o Kaizen escreve os insights e manda cada um para o setor que pode resolver.":"Seguidores de cada rede, atualizados todo dia."}</p></div>
   <div class="actions">${url&&numTab==="vk"?`<a class="primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${svg("link")}Abrir VK Metrics</a>`:""}</div></div>
   <div class="seg" role="group" aria-label="Números" style="width:fit-content;flex-wrap:wrap">${numTabs().map(t=>`<button type="button" data-numtab="${t}" aria-pressed="${numTab===t}">${esc(numTabName(t))}</button>`).join("")}</div>
   ${numTab!=="vk"?"":`<div class="seg" role="group" aria-label="Período" style="width:fit-content"><button type="button" data-numper="sem" aria-pressed="${numPer!=="mes"}">Semanal</button><button type="button" data-numper="mes" aria-pressed="${numPer==="mes"}">Mensal</button></div>`}
