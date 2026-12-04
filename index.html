@@ -1558,7 +1558,7 @@ async function loadPrivDash(){if(privDashLoading||privDash||!isSocio())return;pr
 const dashUrl=k=>{const D=DASHS[k];if(!D)return "";if(D.priv){loadPrivDash();return safeUrl((privDash||{})[D.priv]||"")||""}return D.u};
 function dashOrder(){if(isSocio())return ["socios","atend_socios","conteudo","comercial","time"];
   const st=person(me).setor;return st==="conteudo"?["conteudo","time"]:st==="sucesso"?["atend","time"]:st==="comercial"?["comercial","time"]:["time"]}
-const numTabs=()=>[...dashOrder().map(k=>"d:"+k),"redes",...(isSocio()?["vk"]:[])];
+const numTabs=()=>dashOrder().map(k=>"d:"+k);
 const numTabName=t=>t==="redes"?"Redes sociais":t==="vk"?"VK detalhado":(DASHS[t.slice(2)]||{}).n||t;
 function dashHtml(k){const D=DASHS[k];if(!D)return "";const u=dashUrl(k);
   if(!u)return `<div class="card-s"><p class="empty">${privDashLoading||privDash==null?"Carregando o painel…":"Endereço deste painel ainda não cadastrado."}</p></div>`;
